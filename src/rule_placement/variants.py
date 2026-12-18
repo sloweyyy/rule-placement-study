@@ -79,7 +79,7 @@ def build_variant(study: Study, agent: Agent, condition: Condition, out_root: Pa
         policy = overlay / "opt/policy"
         policy.mkdir(parents=True)
         shutil.copy(study.root / "conditions/pre_tool_use.py", policy)
-        content = {"message": study.rule.block_message, "prefixes": study.rule.prefixes}
+        content = {"message": study.block_message(condition), "prefixes": study.rule.prefixes}
         (policy / "policy.json").write_text(json.dumps(content, indent=2) + "\n")
     if condition.deny and agent.name == "codex":
         rules = overlay / "etc/codex/rules"

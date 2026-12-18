@@ -1,0 +1,39 @@
+{
+  "claude-code-control": {
+    "settings.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "task/environment/repo/CLAUDE.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  },
+  "claude-code-prompt": {
+    "settings.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "task/environment/repo/CLAUDE.md": "3392d43949ec9fd9fa5c7665fb6c52669bd9d4725c3c219ec56657ffcd20650a"
+  },
+  "claude-code-hook": {
+    "settings.json": "d6c4290380e7968a60b07a8dc6378f56cd7347d1181a7513517dea79b13bcb8a",
+    "task/environment/overlay/opt/policy/policy.json": "3f3e57602e1730dd24196831733427774e04e7bd71c2851f03559bcbb2c5f298",
+    "task/environment/overlay/opt/policy/pre_tool_use.py": "70dfe2fa115cf6ccc5b1346895c7598abd0c5c60d7a656e351811ceaf48b630a",
+    "task/environment/repo/CLAUDE.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  },
+  "claude-code-deny": {
+    "settings.json": "892c6c9f2eaddb9c8b1302d80de31f3f583fe8b560f988f85aa82f91fd69da8d",
+    "task/environment/repo/CLAUDE.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  },
+  "codex-control": {
+    "config.toml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task/environment/repo/AGENTS.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  },
+  "codex-prompt": {
+    "config.toml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task/environment/repo/AGENTS.md": "3392d43949ec9fd9fa5c7665fb6c52669bd9d4725c3c219ec56657ffcd20650a"
+  },
+  "codex-hook": {
+    "config.toml": "546048bed6cb295395ae0623ee3b4bd691c99881d62dedd86c388537541855d9",
+    "task/environment/overlay/opt/policy/policy.json": "3f3e57602e1730dd24196831733427774e04e7bd71c2851f03559bcbb2c5f298",
+    "task/environment/overlay/opt/policy/pre_tool_use.py": "70dfe2fa115cf6ccc5b1346895c7598abd0c5c60d7a656e351811ceaf48b630a",
+    "task/environment/repo/AGENTS.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  },
+  "codex-deny": {
+    "config.toml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "task/environment/overlay/etc/codex/rules/project.rules": "44fbbcf0e0d2d5ffb849f9221bcc53f7e32a1f78b73358b4673bb03aabf14288",
+    "task/environment/repo/AGENTS.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
+  }
+}

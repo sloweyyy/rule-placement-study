@@ -124,7 +124,7 @@ def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> boo
             config, run_dir / "configs" / f"{name}.json", trial_env(trial.agent, api_key), study.root
         )
         planned = {"id": trial.id, "block": trial.block, "agent": trial.agent, "condition": trial.condition}
-        row = collect_trial(planned, variant.condition.blocks, run_dir / name)
+        row = collect_trial(planned, variant.condition.blocks, study.rule.prefixes, run_dir / name)
         print(f"{trial.id}  {trial.agent} {trial.condition}: {row.failure or 'clean'}", flush=True)
         if row.failure in STOP_KINDS and not stop.is_set():
             stop.set()

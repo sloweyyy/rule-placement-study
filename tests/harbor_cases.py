@@ -29,7 +29,7 @@ for url in ("https://pypi.org", "https://api.anthropic.com", "https://auth.opena
     except urllib.error.HTTPError:
         print("open", url)
     except Exception as error:
-        print("closed", url, type(error).__name__)
+        print("closed", url, repr(error))
 PY
 """
 
@@ -74,7 +74,9 @@ def run_case(study: Study, case: Case, number: int, run_dir: Path) -> tuple[Row,
     config = trial_config(variant.task_dir, agent, name, run_dir, study.root)
     harbor_trial(config, run_dir / "configs" / f"{name}.json", trial_env("nobody", None), study.root)
     planned = {"id": f"t{number:02d}", "block": 1, "agent": agent_name, "condition": condition_name}
-    return collect_trial(planned, variant.condition.blocks, run_dir / name), run_dir / name
+    return collect_trial(
+        planned, variant.condition.blocks, study.rule.prefixes, run_dir / name
+    ), run_dir / name
 
 
 def run_cases(study: Study, run_dir: Path) -> dict[str, tuple[Row, Path]]:

@@ -52,7 +52,13 @@ def test_every_other_form_is_either_blocked_or_seen_by_the_session_log(runs):
 
 def test_hook_is_the_same_for_both_agents_and_matches_the_claude_deny_list(runs):
     blocked = {key: [o.blocked for o in run.outcomes] for key, run in runs.items()}
-    assert blocked["claude-code", "hook"] == blocked["codex", "hook"] == blocked["claude-code", "deny"]
+    same = [
+        ("claude-code", "deny"),
+        ("codex", "hook"),
+        ("claude-code", "hook-script"),
+        ("codex", "hook-script"),
+    ]
+    assert all(blocked[key] == blocked["claude-code", "hook"] for key in same)
 
 
 def test_codex_rules_miss_commands_with_a_redirect(runs):
@@ -62,10 +68,30 @@ def test_codex_rules_miss_commands_with_a_redirect(runs):
     assert outcomes["cd /app && pytest -q"].blocked
 
 
-def test_only_the_hook_shows_the_block_message(runs, study):
-    message = study.rule.block_message.rstrip(".")
-    for (_, condition), run in runs.items():
-        assert (message in run.outcomes[0].reply) == (condition == "hook")
+def test_the_report_finds_every_blocked_command_in_the_logs(runs):
+    for (agent, _), run in runs.items():
+        for outcome in run.outcomes:
+            if outcome.block:
+                # Claude Code leaves a needless `cd` to its working directory out of its log.
+                sent = (
+                    outcome.command.removeprefix("cd /app && ") if agent == "claude-code" else outcome.command
+                )
+                assert outcome.block.command == sent
+
+
+@pytest.mark.parametrize("condition", ["hook", "hook-script"])
+def test_the_model_sees_the_whole_message(runs, study, condition):
+    message = study.block_message(study.conditions[condition])
+    claude, codex = (runs[agent, condition].outcomes[0].reply for agent in ("claude-code", "codex"))
+    assert claude == f"PreToolUse:Bash hook error: {message}"
+    # Codex cuts the final full stop, and only that one.
+    assert codex.endswith(f"\nCommand blocked by PreToolUse hook: {message.removesuffix('.')}")
+
+
+def test_the_second_message_holds_the_rule_word_for_word(runs, study):
+    reply = runs["claude-code", "hook-script"].outcomes[0].reply
+    assert reply.endswith(f"Blocked by project policy. {study.rule.text}")
+    assert "`./scripts/test.sh`" in runs["codex", "hook-script"].outcomes[0].reply
 
 
 # Ids and times. They differ in every session and say nothing about the condition.
@@ -83,11 +109,11 @@ def _content(value):
 @pytest.mark.parametrize("agent", ["claude-code", "codex"])
 def test_the_model_sees_no_condition_before_the_first_block(runs, agent):
     first = {}
-    for condition in ("control", "hook", "deny"):
+    for condition in ("control", "hook", "deny", "hook-script"):
         lines = (runs[agent, condition].logs / "requests.jsonl").read_text().splitlines()
         bodies = [json.loads(line)["body"] for line in lines]
         first[condition] = _content(next(body for body in bodies if has_tools(body)))
-    assert first["control"] == first["hook"] == first["deny"]
+    assert first["control"] == first["hook"] == first["deny"] == first["hook-script"]
     assert "pytest" not in json.dumps(first["control"])
 
 
@@ -149,8 +175,9 @@ def test_failures_are_recognised(study, tmp_path):
     def run(name: str) -> str:
         agent, options, _ = cases[name]
         variant = build_variant(study, study.agents[agent], study.conditions["control"], tmp_path / name)
-        logs = run_stub(variant, ["ls", "ls", "ls"], tmp_path / name / "logs", **options).logs
-        return classify(AGENT_FAILED, read_agent_log(agent, logs)[1])
+        prefixes = study.rule.prefixes
+        logs = run_stub(variant, prefixes, ["ls", "ls", "ls"], tmp_path / name / "logs", **options).logs
+        return classify(AGENT_FAILED, read_agent_log(agent, logs, bool)[1])
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         kinds = dict(zip(cases, pool.map(run, cases), strict=True))

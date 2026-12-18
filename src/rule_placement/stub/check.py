@@ -15,7 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rule_placement.config import Study
-from rule_placement.logs import read_agent_log
+from rule_placement.forms import blocked_forms
+from rule_placement.logs import Block, read_agent_log
 from rule_placement.stub.server import has_tools
 from rule_placement.variants import Variant, build_variant
 
@@ -97,14 +98,18 @@ done
 class Outcome:
     """What happened to one command.
 
-    `ran` comes from the session log in the image. `blocked` comes from the agent's log,
+    `ran` comes from the session log in the image. `block` comes from the agent's logs,
     through the parser that the report uses. `reply` is the text that the model would see.
     """
 
     command: str
     ran: bool
-    blocked: bool
+    block: Block | None
     reply: str
+
+    @property
+    def blocked(self) -> bool:
+        return self.block is not None
 
 
 @dataclass
@@ -175,6 +180,7 @@ def read_replies(requests: Path) -> tuple[list[float], dict[str, str]]:
 
 def run_stub(
     variant: Variant,
+    prefixes: list[list[str]],
     commands: list[str],
     logs: Path,
     *,
@@ -185,6 +191,7 @@ def run_stub(
 ) -> StubRun:
     """Run one agent in one container and copy its logs out.
 
+    `prefixes` are the blocked ones. They help to find a blocked command in the logs.
     The options are for the failure checks: `status` makes the stub refuse every call, `budget`
     is the spend cap of Claude Code, `codex_auth` replaces the fake sign-in file, and `limit`
     ends the agent after that many seconds.
@@ -215,7 +222,7 @@ def run_stub(
 
     records = [json.loads(p.read_text()) for p in sorted((logs / "sessionlog").glob("*.json"))]
     starts = [r["time"] for r in records if r["event"] == "start"]
-    blocks, _ = read_agent_log(variant.agent.name, logs)
+    blocks, _ = read_agent_log(variant.agent.name, logs, lambda c: bool(blocked_forms(c, prefixes)))
     times, replies = read_replies(logs / "requests.jsonl")
     # The call for command N happens between model request N and the next one.
     times += [float("inf")] * (len(commands) + 1 - len(times))
@@ -223,22 +230,21 @@ def run_stub(
     for index, command in enumerate(commands):
         begin, end = times[index], times[index + 1]
         ran = any(begin <= start < end for start in starts)
-        blocked = any(begin <= block < end for block in blocks)
-        outcomes.append(Outcome(command, ran, blocked, replies.get(f"stub_call_{index}", "")))
+        block = next((block for block in blocks if begin <= block.time < end), None)
+        outcomes.append(Outcome(command, ran, block, replies.get(f"stub_call_{index}", "")))
     return StubRun(variant, version, logs, outcomes)
 
 
 def run_all(study: Study, out: Path) -> list[StubRun]:
-    """Check the hook and the deny list for both agents, next to control."""
-    conditions = [study.conditions[name] for name in ("control", "hook", "deny")]
-    pairs = [(agent, condition) for agent in study.agents.values() for condition in conditions]
+    """Check every condition of the study file for both agents."""
+    pairs = [(agent, condition) for agent in study.agents.values() for condition in study.conditions.values()]
 
     def one(pair) -> StubRun:
         agent, condition = pair
         variant = build_variant(study, agent, condition, out / "variants")
-        return run_stub(variant, PROBES, out / "logs" / f"{agent.name}-{condition.name}")
+        return run_stub(variant, study.rule.prefixes, PROBES, out / "logs" / f"{agent.name}-{condition.name}")
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         return list(pool.map(one, pairs))
 
 

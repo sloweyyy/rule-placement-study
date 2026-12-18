@@ -93,7 +93,7 @@ def test_harbor_passes_the_codex_hook(variants, tmp_path):
 
 @pytest.mark.parametrize(("failure", "started"), [("sign_in", 1), ("billing", 1), ("timeout", 40)])
 def test_run_stops_early_when_nothing_can_work(study_copy, monkeypatch, capsys, failure, started):
-    study = dataclasses.replace(study_copy, concurrency=1)
+    study = dataclasses.replace(study_copy.with_conditions(study_copy.default_conditions), concurrency=1)
     calls = []
     monkeypatch.setattr(runner, "preflight", lambda *args: None)
     monkeypatch.setattr(runner, "read_api_key", lambda *args: "x")
@@ -113,20 +113,27 @@ def test_run_stops_early_when_nothing_can_work(study_copy, monkeypatch, capsys, 
         assert "Sign in to Codex on the host again" in out
 
 
-def test_repeats_option_reaches_the_run_and_its_plan_file(study_copy, monkeypatch):
+def test_options_reach_the_run_and_its_plan_file(study_copy, monkeypatch):
     shutil.copy(ROOT / "study.toml", study_copy.root)
     calls = []
     monkeypatch.setattr(runner, "preflight", lambda *args: None)
     monkeypatch.setattr(runner, "read_api_key", lambda *args: "x")
     monkeypatch.setattr(runner, "harbor_trial", lambda config, *args: calls.append(config))
-    options = ["--study", str(study_copy.root / "study.toml"), "run", "--repeats", "1", "--go"]
+    options = ["--study", str(study_copy.root / "study.toml"), "run", "--go"]
+    options += ["--repeats", "1", "--conditions", "hook,hook-script"]
     monkeypatch.setattr("sys.argv", ["rps", *options])
     with pytest.raises(SystemExit):
         cli.main()
     (plan_file,) = study_copy.root.glob("jobs/*/plan.json")
     plan = json.loads(plan_file.read_text())
     assert plan["repeats"] == 1
-    assert len(plan["trials"]) == len(calls) == 8
+    assert len(plan["trials"]) == len(calls) == 4
+    assert {trial["condition"] for trial in plan["trials"]} == {"hook", "hook-script"}
+    messages = {name: condition["block_message"] for name, condition in plan["conditions"].items()}
+    assert messages == {
+        "hook": "Blocked by project policy.",
+        "hook-script": f"Blocked by project policy. {study_copy.rule.text}",
+    }
 
 
 def test_preflight_names_what_is_missing(study_copy, monkeypatch):

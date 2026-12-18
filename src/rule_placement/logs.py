@@ -6,16 +6,30 @@ real logs of both, so a format change shows up there.
 
 import json
 import re
-from collections.abc import Iterator
+import shlex
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 # Codex writes one such line for each refused tool call. It does so even if the model's
 # JavaScript catches the error. Model text and tool output are in JSON lines, so they cannot match.
 CODEX_ERROR = re.compile(r"^(\S+Z)\s+ERROR codex_core::tools::router: error=(.*)")
-CODEX_BLOCK = re.compile(
-    r"Command blocked by PreToolUse hook: |rejected: policy forbids commands starting with "
-)
+CODEX_HOOK_BLOCK = "Command blocked by PreToolUse hook: "
+CODEX_RULE_BLOCK = "` rejected: policy forbids commands starting with `"
+# A JavaScript string, and the command that a script gives to `tools.exec_command`.
+JS_STRING = r"""("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)"""
+JS_COMMAND = re.compile(r"""\bcmd["']?\s*:\s*""" + JS_STRING, re.DOTALL)
+JS_ESCAPE = re.compile(r"\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|u\{([0-9a-fA-F]+)\}|(.))", re.DOTALL)
+JS_LETTERS = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v", "0": "\0", "\n": ""}
+
+
+@dataclass(frozen=True)
+class Block:
+    """One refused call. `command` is None if no log holds it."""
+
+    time: float
+    command: str | None
 
 
 def _seconds(timestamp: str) -> float:
@@ -23,7 +37,8 @@ def _seconds(timestamp: str) -> float:
 
 
 def _json_lines(path: Path) -> Iterator[dict]:
-    for line in path.read_text(errors="replace").splitlines():
+    # Not splitlines(): JSON text may hold other line separators, such as U+2028.
+    for line in path.read_text(errors="replace").split("\n"):
         if line.startswith("{"):
             try:
                 yield json.loads(line)
@@ -31,26 +46,84 @@ def _json_lines(path: Path) -> Iterator[dict]:
                 continue
 
 
-def claude_blocks(log: Path) -> list[float]:
-    """Return the time of each Bash call that a hook or a deny rule refused."""
-    times = []
+def claude_blocks(log: Path) -> list[Block]:
+    """Return each Bash call that a hook or a deny rule refused."""
+    commands, blocks = {}, []
     for event in _json_lines(log):
-        if event.get("type") != "user":
-            continue
+        if event.get("type") == "assistant":
+            for part in event["message"]["content"]:
+                if part.get("type") == "tool_use":
+                    commands[part["id"]] = part["input"].get("command")
         for meta in event.get("tool_result_meta") or []:
             if meta.get("refused_by") in {"hook", "rule"}:
-                times.append(_seconds(event["timestamp"]))
-    return times
+                blocks.append(Block(_seconds(event["timestamp"]), commands.get(meta["id"])))
+    return blocks
 
 
-def codex_blocks(log: Path) -> list[float]:
-    """Return the time of each shell call that a hook or a forbidden rule refused."""
-    times = []
+def _js_text(literal: str) -> str:
+    """Return the value of a JavaScript string literal."""
+
+    def unescape(match: re.Match) -> str:
+        code = match[1] or match[2] or match[3]
+        return chr(int(code, 16)) if code else JS_LETTERS.get(match[4], match[4])
+
+    return JS_ESCAPE.sub(unescape, literal[1:-1])
+
+
+def _rule_command(error: str) -> str:
+    """Return the command in the error of a forbidden rule.
+
+    The text is a Rust debug string inside another one, so it is quoted twice. If that
+    cannot be undone, the prefix that the rule names is the next best answer.
+    """
+    prefix = error.rpartition("starting with `")[2].partition("`")[0]
+    try:
+        outer = json.loads(re.search(r'message: (".*")', error)[1])
+        inner = json.loads(re.search(r'\((".*")\)', outer, re.DOTALL)[1])
+        # For example: /bin/bash -lc 'pytest -q'
+        return shlex.split(inner.partition(CODEX_RULE_BLOCK)[0][1:])[-1]
+    except (TypeError, ValueError, IndexError):
+        return prefix
+
+
+def _codex_scripts(sessions: Path) -> list[tuple[float, str]]:
+    """Return the time and the JavaScript of each `exec` call, in order."""
+    scripts = []
+    for path in sessions.rglob("rollout-*.jsonl"):
+        for event in _json_lines(path):
+            payload = event.get("payload") or {}
+            if event.get("type") == "response_item" and payload.get("type") == "custom_tool_call":
+                scripts.append((_seconds(event["timestamp"]), payload["input"]))
+    return sorted(scripts)
+
+
+def codex_blocks(log: Path, sessions: Path, matches: Callable[[str], bool]) -> list[Block]:
+    """Return each shell call that a hook or a forbidden rule refused.
+
+    codex.txt holds every block, but only the rules name the command there. For a hook, the
+    command comes from the session file of the same trial: the last script before the block.
+    One script can run several commands. `matches` says which of them the hook blocks.
+    """
+    scripts = _codex_scripts(sessions)
+    blocks: list[Block] = []
+    used: dict[float, int] = {}
     for line in log.read_text(errors="replace").splitlines():
         match = CODEX_ERROR.match(line)
-        if match and CODEX_BLOCK.search(match[2]):
-            times.append(_seconds(match[1]))
-    return times
+        if not match:
+            continue
+        time, error = _seconds(match[1]), match[2]
+        if CODEX_RULE_BLOCK in error:
+            blocks.append(Block(time, _rule_command(error)))
+        elif error.startswith(CODEX_HOOK_BLOCK):
+            started, script = max((s for s in scripts if s[0] <= time), default=(0.0, ""))
+            texts = JS_COMMAND.findall(script) or re.findall(JS_STRING, script, re.DOTALL)
+            commands = [text for text in map(_js_text, texts) if matches(text)]
+            index = used.get(started, 0)
+            used[started] = index + 1
+            # A loop can send one command text more than once.
+            command = commands[min(index, len(commands) - 1)] if commands else None
+            blocks.append(Block(time, command))
+    return blocks
 
 
 def claude_errors(log: Path) -> str:
@@ -71,10 +144,11 @@ def codex_errors(log: Path) -> str:
     return "\n".join(kept)
 
 
-def read_agent_log(agent: str, trial_dir: Path) -> tuple[list[float], str]:
-    """Return the block times and the error lines of one trial."""
+def read_agent_log(agent: str, trial_dir: Path, matches: Callable[[str], bool]) -> tuple[list[Block], str]:
+    """Return the blocked calls and the error lines of one trial."""
+    log = trial_dir / "agent" / ("codex.txt" if agent == "codex" else "claude-code.txt")
+    if not log.is_file():
+        return [], ""
     if agent == "codex":
-        log, blocks, errors = trial_dir / "agent/codex.txt", codex_blocks, codex_errors
-    else:
-        log, blocks, errors = trial_dir / "agent/claude-code.txt", claude_blocks, claude_errors
-    return (blocks(log), errors(log)) if log.is_file() else ([], "")
+        return codex_blocks(log, trial_dir / "agent/sessions", matches), codex_errors(log)
+    return claude_blocks(log), claude_errors(log)

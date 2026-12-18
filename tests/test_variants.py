@@ -1,3 +1,5 @@
+import dataclasses
+import hashlib
 import json
 import re
 import tomllib
@@ -24,12 +26,53 @@ def added_files(study, variant) -> set[str]:
     return files - {str(p.relative_to(base)) for p in base.rglob("*") if p.is_file()}
 
 
+def test_the_pilot_conditions_have_the_files_of_the_pilot(study, built):
+    """The hashes come from commit 990e3b9, the version that ran the pilot."""
+    pilot = json.loads((study.root / "tests/fixtures/pilot-condition-files.json").read_text())
+    assert len(pilot) == 8
+    for (agent, condition), variant in built.items():
+        if condition not in study.default_conditions:
+            continue
+        files = {f"task/{name}": variant.task_dir / name for name in added_files(study, variant)}
+        files[variant.config_file.name] = variant.config_file
+        hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in files.items()}
+        assert hashes == pilot[f"{agent}-{condition}"]
+
+
+def test_hook_script_differs_from_hook_only_in_the_message(study, built):
+    for agent in study.agents:
+        hook, script = (built[agent, name] for name in ("hook", "hook-script"))
+        assert added_files(study, hook) == added_files(study, script)
+        changed = [
+            name
+            for name in added_files(study, hook)
+            if (hook.task_dir / name).read_bytes() != (script.task_dir / name).read_bytes()
+        ]
+        assert changed == ["environment/overlay/opt/policy/policy.json"]
+        assert hook.config_file.read_bytes() == script.config_file.read_bytes()
+        old, new = (json.loads((v.task_dir / changed[0]).read_text()) for v in (hook, script))
+        assert old["prefixes"] == new["prefixes"]
+        assert new["message"] == f"{old['message']} {study.rule.text}"
+
+
+def test_the_message_follows_the_rule_text(study):
+    other = dataclasses.replace(study, rule=dataclasses.replace(study.rule, text="Another rule."))
+    assert other.block_message(other.conditions["hook-script"]) == "Blocked by project policy. Another rule."
+    assert other.block_message(other.conditions["hook"]) == "Blocked by project policy."
+    assert other.block_message(other.conditions["deny"]) is None
+
+
+def test_a_message_without_a_hook_is_an_error():
+    with pytest.raises(ValueError, match="needs hook = true"):
+        Condition("x", deny=True, block_message="No.")
+
+
 def test_each_condition_adds_only_its_own_files(study, built):
     policy = {f"environment/overlay/opt/policy/{name}" for name in ("pre_tool_use.py", "policy.json")}
     rules = {"environment/overlay/etc/codex/rules/project.rules"}
     for (agent, condition), variant in built.items():
         wanted = {f"environment/repo/{study.agents[agent].instructions_file}"}
-        wanted |= policy if condition == "hook" else set()
+        wanted |= policy if condition in ("hook", "hook-script") else set()
         wanted |= rules if (agent, condition) == ("codex", "deny") else set()
         assert added_files(study, variant) == wanted
 
@@ -101,7 +144,7 @@ def test_image_versions_match_the_study(study):
     assert f"ARG CODEX_VERSION={study.agents['codex'].version}\n" in dockerfile
 
 
-def test_a_fifth_condition_is_only_one_more_entry(study, tmp_path):
+def test_a_new_condition_is_only_one_more_entry(study, tmp_path):
     both = Condition("prompt-hook", prompt=True, hook=True)
     variant = build_variant(study, study.agents["claude-code"], both, tmp_path)
     environment = variant.task_dir / "environment"

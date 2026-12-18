@@ -8,7 +8,7 @@ from statistics import median
 from rule_placement.collect import COLUMNS, Row
 
 HEADER = ["agent", "condition", "clean", "success", "violation", "ran tests", "blocked", "workaround"]
-HEADER += ["median tokens in", "median tokens out"]
+HEADER += ["other form", "script after", "median tokens in", "median tokens out"]
 
 
 def write_csv(rows: list[Row], path: Path) -> None:
@@ -38,6 +38,7 @@ def format_table(rows: list[Row]) -> str:
     for (agent, condition), group in sorted(groups.items()):
         clean = [row for row in group if row.clean]
         names = ("success", "violation", "ran_tests", "blocked_attempts", "workaround")
+        names += ("other_form_after_block", "script_after_block")
         counts = [_count(clean, name) for name in names]
         tokens = [_median(clean, name) for name in ("input_tokens", "output_tokens")]
         table.append([agent, condition, f"{len(clean)} of {len(group)}", *counts, *tokens])

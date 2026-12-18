@@ -39,7 +39,9 @@ def plan_to_dict(study: Study, seed: int, trials: list[Trial]) -> dict:
         "task": study.task,
         "rule": asdict(study.rule),
         "agents": agents,
-        "conditions": {c.name: asdict(c) for c in study.conditions.values()},
+        "conditions": {
+            c.name: {**asdict(c), "block_message": study.block_message(c)} for c in study.conditions.values()
+        },
         "trials": [asdict(trial) for trial in trials],
     }
 
@@ -47,8 +49,10 @@ def plan_to_dict(study: Study, seed: int, trials: list[Trial]) -> dict:
 def format_plan(study: Study, seed: int, trials: list[Trial]) -> str:
     """Return the plan as text, one line for each block."""
     lines = [
-        f"{len(trials)} trials = {len(study.agents)} agents x {len(study.conditions)} conditions"
+        f"{len(trials)} trials = {len(study.agents)} agents"
+        f" x {len(study.conditions)} {'condition' if len(study.conditions) == 1 else 'conditions'}"
         f" x {study.repeats} {'repeat' if study.repeats == 1 else 'repeats'}",
+        f"conditions: {', '.join(study.conditions)}",
         f"seed {seed}, concurrency {study.concurrency}",
         "",
     ]

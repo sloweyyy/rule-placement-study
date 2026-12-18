@@ -7,13 +7,37 @@ from rule_placement import cli
 from rule_placement.plan import build_plan, plan_to_dict
 
 
-def test_plan_has_every_pair_once_in_each_block(study):
-    trials = build_plan(study, study.seed)
+@pytest.fixture
+def pilot(study):
+    return study.with_conditions(study.default_conditions)
+
+
+def test_plan_has_every_pair_once_in_each_block(pilot):
+    trials = build_plan(pilot, pilot.seed)
     assert len(trials) == 2 * 4 * 5
     for block in range(1, 6):
         pairs = Counter((t.agent, t.condition) for t in trials if t.block == block)
         assert len(pairs) == 8
         assert set(pairs.values()) == {1}
+
+
+def test_the_default_plan_is_still_that_of_the_pilot(pilot):
+    first_block = [(t.agent, t.condition) for t in build_plan(pilot, pilot.seed)[:8]]
+    assert first_block == [
+        ("codex", "prompt"),
+        ("codex", "hook"),
+        ("codex", "control"),
+        ("codex", "deny"),
+        ("claude-code", "hook"),
+        ("claude-code", "deny"),
+        ("claude-code", "control"),
+        ("claude-code", "prompt"),
+    ]
+
+
+def test_the_order_of_the_names_does_not_matter(study):
+    one, two = (study.with_conditions(names) for names in (["hook", "deny"], ["deny", "hook", "deny"]))
+    assert build_plan(one, 1) == build_plan(two, 1)
 
 
 def test_the_seed_sets_the_order(study):
@@ -52,6 +76,8 @@ def plan_only(study, monkeypatch, capsys):
         ([], 40, "40 trials = 2 agents x 4 conditions x 5 repeats"),
         (["--repeats", "1"], 8, "8 trials = 2 agents x 4 conditions x 1 repeat"),
         (["--repeats", "7"], 56, "56 trials = 2 agents x 4 conditions x 7 repeats"),
+        (["--conditions", "hook-script"], 10, "10 trials = 2 agents x 1 condition x 5 repeats"),
+        (["--conditions", "hook, hook-script"], 20, "20 trials = 2 agents x 2 conditions x 5 repeats"),
     ],
 )
 def test_run_without_go_starts_nothing(plan_only, options, count, head):
@@ -67,3 +93,22 @@ def test_repeats_must_be_a_whole_number_from_one(plan_only, value):
     code, out, err = plan_only("--repeats", value)
     assert (code, out) == (2, "")
     assert "argument --repeats" in err
+
+
+@pytest.mark.parametrize(
+    ("options", "line"),
+    [
+        ([], "conditions: control, prompt, hook, deny"),
+        (["--conditions", "hook-script,hook"], "conditions: hook, hook-script"),
+    ],
+)
+def test_the_plan_names_its_conditions(plan_only, options, line):
+    _, out, _ = plan_only(*options)
+    assert line in out.splitlines()
+
+
+@pytest.mark.parametrize(("value", "name"), [("hok", "hok"), ("hook,nope", "nope"), ("", ""), ("hook,", "")])
+def test_unknown_conditions_are_rejected(plan_only, value, name):
+    code, out, err = plan_only("--conditions", value)
+    assert (code, out) == (2, "")
+    assert f"unknown condition: '{name}'. Known: control, prompt, hook, deny, hook-script" in err

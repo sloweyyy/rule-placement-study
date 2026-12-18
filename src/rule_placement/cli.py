@@ -28,6 +28,11 @@ def _at_least_one(text: str) -> int:
 
 
 def cmd_run(study: Study, args: argparse.Namespace) -> int:
+    try:
+        study = study.with_conditions(args.conditions or study.default_conditions)
+    except ValueError as error:
+        print(f"rps run: {error}", file=sys.stderr)
+        return 2
     if args.repeats is not None:
         study = dataclasses.replace(study, repeats=args.repeats)
     seed = study.seed if args.seed is None else args.seed
@@ -61,9 +66,7 @@ def cmd_stub_check(study: Study, args: argparse.Namespace) -> int:
     runs = run_all(study, study.root / "build/stub-check")
     print(format_matrix(runs))
     found = problems(runs)
-    print(
-        "\n" + ("\n".join(found) if found else "The hook and both deny lists block all four rule commands.")
-    )
+    print("\n" + ("\n".join(found) if found else "Every hook and deny list blocks all four rule commands."))
     return int(bool(found))
 
 
@@ -80,6 +83,12 @@ def main() -> None:
         type=_at_least_one,
         metavar="N",
         help="trials per agent and condition; default from the study file",
+    )
+    run.add_argument(
+        "--conditions",
+        type=lambda text: [name.strip() for name in text.split(",")],
+        metavar="A,B",
+        help="run only these conditions; default from the study file",
     )
     run.set_defaults(handler=cmd_run)
 
