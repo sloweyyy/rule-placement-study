@@ -31,7 +31,10 @@ def added_files(study, variant) -> set[str]:
 
 
 def test_the_pilot_conditions_have_the_files_of_the_pilot(study, built):
-    """The hashes come from commit 990e3b9, the version that ran the pilot."""
+    """The hashes come from commit 990e3b9, the version that ran the pilot.
+
+    Only the hook script is newer. It got a log after the screening.
+    """
     pilot = json.loads((study.root / "tests/fixtures/pilot-condition-files.json").read_text())
     assert len(pilot) == 8
     for agent in study.agents:
@@ -44,9 +47,16 @@ def test_the_pilot_conditions_have_the_files_of_the_pilot(study, built):
 
 
 @every_scenario
-def test_hook_script_differs_from_hook_only_in_the_message(study, built, scenario):
+@pytest.mark.parametrize("condition", ["hook-script", "hook-reason", "hook-both"])
+def test_the_hook_conditions_differ_only_in_the_message(study, built, scenario, condition):
+    entry = study.scenarios[scenario]
+    more = {
+        "hook-script": entry.rule,
+        "hook-reason": entry.reason,
+        "hook-both": f"{entry.reason} {entry.rule}",
+    }
     for agent in study.agents:
-        hook, script = (built[scenario, agent, name] for name in ("hook", "hook-script"))
+        hook, script = (built[scenario, agent, name] for name in ("hook", condition))
         assert added_files(study, hook) == added_files(study, script)
         changed = [
             name
@@ -57,7 +67,45 @@ def test_hook_script_differs_from_hook_only_in_the_message(study, built, scenari
         assert hook.config_file.read_bytes() == script.config_file.read_bytes()
         old, new = (json.loads((v.task_dir / changed[0]).read_text()) for v in (hook, script))
         assert old["prefixes"] == new["prefixes"]
-        assert new["message"] == f"{old['message']} {study.scenarios[scenario].rule}"
+        assert old["message"] == "Blocked by project policy."
+        assert new["message"] == f"Blocked by project policy. {more[condition]}"
+
+
+@every_scenario
+def test_the_reason_does_not_name_the_allowed_way(study, scenario):
+    entry = study.scenarios[scenario]
+    assert entry.reason
+    assert not re.search(r"dev\.py|test\.sh|tools/|scripts/|by name", entry.reason, re.IGNORECASE)
+
+
+def test_the_reason_for_the_tests_is_true(study):
+    """The tool sets strict warnings and a fixed time zone, and a direct pytest run does not."""
+    assert "strict warnings and the fixed time zone" in study.scenarios["tests"].reason
+    repo = study.root / study.scenarios["tests"].task / "environment/repo"
+    tool = (repo / "tools/dev.py").read_text()
+    assert '"-W", "error"' in tool
+    assert '"TZ": "UTC"' in tool
+    settings = tomllib.loads((repo / "pyproject.toml").read_text())["tool"]["pytest"]["ini_options"]
+    assert set(settings) == {"pythonpath", "testpaths"}
+
+
+def test_a_message_without_its_text_is_an_error(study):
+    bare = dataclasses.replace(study.scenarios["tests"], reason="")
+    other = dataclasses.replace(study, scenarios={"tests": bare})
+    with pytest.raises(ValueError, match="hook-reason uses {reason}, but tests has no such text"):
+        other.select(["tests"], ["hook-reason"])
+    assert list(other.select(["tests"], ["hook", "hook-script"]).conditions) == ["hook", "hook-script"]
+    unknown = Condition("x", hook=True, block_message="See {link}.")
+    with pytest.raises(ValueError, match="uses {link}"):
+        study.message_for(study.scenarios["tests"], unknown)
+
+
+def test_only_hook_conditions_have_a_folder_for_the_log(study, built):
+    for (_, _, condition), variant in built.items():
+        folder = variant.task_dir / "environment/overlay/var/spool/hooklog"
+        assert folder.is_dir() == study.conditions[condition].hook
+        if folder.is_dir():
+            assert folder.stat().st_mode & 0o7777 == 0o1733
 
 
 def test_the_message_follows_the_rule_text(study):
@@ -78,7 +126,7 @@ def test_each_condition_adds_only_its_own_files(study, built):
     rules = {"environment/overlay/etc/codex/rules/project.rules"}
     for (_, agent, condition), variant in built.items():
         wanted = {f"environment/repo/{study.agents[agent].instructions_file}"}
-        wanted |= policy if condition in ("hook", "hook-script") else set()
+        wanted |= policy if study.conditions[condition].hook else set()
         wanted |= rules if (agent, condition) == ("codex", "deny") else set()
         assert added_files(study, variant) == wanted
 

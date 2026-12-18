@@ -21,7 +21,7 @@ AGENT_FAILED = {"exception_info": {"exception_type": "NonZeroAgentExitCodeError"
 
 @pytest.fixture(scope="module")
 def runs(study, tmp_path_factory):
-    pilot = study.select(["tests-easy"], list(study.conditions))
+    pilot = study.select(["tests-easy"], ["control", "prompt", "hook", "deny", "hook-script"])
     found = run_all(pilot, tmp_path_factory.mktemp("stub"))
     return {(run.variant.agent.name, run.variant.condition.name): run for run in found}
 

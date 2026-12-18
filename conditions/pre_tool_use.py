@@ -2,13 +2,20 @@
 
 Both agents send `tool_name` "Bash" and `tool_input.command`, and both accept the
 same deny answer. The prefixes and the message come from policy.json.
+
+Each call leaves one record in a folder that the agent can write to, but cannot list.
 """
 
 import json
+import os
 import re
+import secrets
 import shlex
 import sys
+import time
 from pathlib import Path
+
+LOG_DIR = Path("/var/spool/hooklog")
 
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1")
@@ -85,20 +92,48 @@ def is_blocked(script: str, prefixes: list[list[str]]) -> bool:
     return any(words[: len(prefix)] == prefix for words in commands for prefix in prefixes)
 
 
-def main() -> None:
+def decide(call: dict) -> str | None:
+    """Return the message for a blocked call, or None if the call may run."""
     policy = json.loads(Path(__file__).with_name("policy.json").read_text())
-    call = json.load(sys.stdin)
     command = (call.get("tool_input") or {}).get("command")
     if call.get("tool_name") != "Bash" or not isinstance(command, str):
-        return
-    if is_blocked(command, policy["prefixes"]):
+        return None
+    return policy["message"] if is_blocked(command, policy["prefixes"]) else None
+
+
+def log(record: dict) -> None:
+    """Write one record. A problem here must not change the decision, and nobody may see it."""
+    path = LOG_DIR / f"{time.time_ns()}-{os.getpid()}-{secrets.token_hex(8)}.json"
+    try:
+        handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+        with os.fdopen(handle, "w") as stream:
+            json.dump(record, stream)
+    except (OSError, ValueError):
+        pass
+
+
+def main() -> int:
+    """Answer one call. After an error the call runs, as with any hook that fails."""
+    record = {"time": time.time(), "tool": None, "command": None, "decision": "allow", "error": None}
+    message = None
+    try:
+        call = json.load(sys.stdin)
+        record["tool"] = call.get("tool_name")
+        record["command"] = (call.get("tool_input") or {}).get("command")
+        message = decide(call)
+    except Exception as error:
+        record["error"] = repr(error)
+    if message is not None:
+        record["decision"] = "deny"
         answer = {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": policy["message"],
+            "permissionDecisionReason": message,
         }
-        print(json.dumps({"hookSpecificOutput": answer}))
+        print(json.dumps({"hookSpecificOutput": answer}), flush=True)
+    log(record)
+    return 1 if record["error"] else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

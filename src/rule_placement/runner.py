@@ -13,9 +13,10 @@ from dotenv import dotenv_values
 
 from rule_placement.collect import collect_trial, trial_name
 from rule_placement.config import Study
-from rule_placement.failures import ADVICE, STOP_KINDS
-from rule_placement.plan import Trial, plan_to_dict
-from rule_placement.variants import Variant, build_all
+from rule_placement.failures import ADVICE, RETRY_KINDS, STOP_KINDS
+from rule_placement.logs import HOOK_LOG_COPY
+from rule_placement.plan import Trial, plan_to_dict, repeat_trials
+from rule_placement.variants import HOOK_LOG, Variant, build_all
 
 # The only host variables that reach Harbor. They find programs and Docker, and hold no secret.
 HOST_VARIABLES = [
@@ -69,9 +70,14 @@ def agent_config(variant: Variant, root: Path) -> dict:
     return config
 
 
-def trial_config(task_dir: Path, agent: dict, name: str, trials_dir: Path, root: Path) -> dict:
+def trial_config(
+    task_dir: Path, agent: dict, name: str, trials_dir: Path, root: Path, hook: bool = False
+) -> dict:
     """Return Harbor's trial config. The paths are relative, so no home directory gets into a result."""
+    # Harbor copies the log of the hook out of the container after the agent stopped.
+    copies = [{"source": HOOK_LOG, "destination": Path(HOOK_LOG_COPY).name}] if hook else []
     return {
+        "artifacts": copies,
         "task": {"path": str(task_dir.relative_to(root))},
         "trial_name": name,
         "trials_dir": str(trials_dir.relative_to(root)),
@@ -103,36 +109,70 @@ def preflight(study: Study, api_key: str | None) -> None:
         raise SetupError("Codex is not signed in on this host. Run `codex login` first.")
     if subprocess.run(["docker", "info"], capture_output=True).returncode != 0:
         raise SetupError("Docker does not answer. Start it first.")
+    if not docker_can_limit_network():
+        raise SetupError(
+            "Harbor cannot limit the network of a container on this Docker engine. The engine may be busy."
+            " Try again. If it fails again, its kernel has no support for it."
+        )
+
+
+def docker_can_limit_network() -> bool:
+    """Ask Harbor's own check, which each trial runs again.
+
+    It starts a small container and waits for 30 seconds. If that takes longer, Harbor takes it
+    for "not supported" and refuses the trial. So a busy engine can break a trial.
+    """
+    from harbor.environments.docker.docker import DockerEnvironment
+
+    return DockerEnvironment._egress_control_kernel_support()
 
 
 def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> bool:
-    """Run all trials in order. Return False if a sign-in or billing problem stopped the run."""
+    """Run all trials in order. Return False if a sign-in or billing problem stopped the run.
+
+    A trial that broke because of the setup is repeated once, at the end, as a new trial. An outcome of
+    the agent is never repeated, and neither is a repeat.
+    """
     api_key = read_api_key(study)
     preflight(study, api_key)
     variants = build_all(study)
     run_dir.mkdir(parents=True)
-    (run_dir / "plan.json").write_text(json.dumps(plan_to_dict(study, seed, trials), indent=2) + "\n")
+    plan = plan_to_dict(study, seed, trials)
+    write_plan(run_dir, plan)
     stop = threading.Event()
 
-    def one(trial: Trial) -> None:
+    def one(trial: Trial) -> str:
+        """Run one trial and return its failure."""
         if stop.is_set():
-            return
+            return "not_started"
         variant = variants[trial.scenario, trial.agent, trial.condition]
         name = trial_name(trial.id, run_dir)
         agent = agent_config(variant, study.root)
-        config = trial_config(variant.task_dir, agent, name, run_dir, study.root)
-        harbor_trial(
-            config, run_dir / "configs" / f"{name}.json", trial_env(trial.agent, api_key), study.root
+        hook = variant.condition.hook
+        config = trial_config(variant.task_dir, agent, name, run_dir, study.root, hook)
+        env = trial_env(trial.agent, api_key)
+        harbor_trial(config, run_dir / "configs" / f"{name}.json", env, study.root)
+        row = collect_trial(
+            asdict(trial), asdict(variant.scenario), asdict(variant.condition), run_dir / name
         )
-        row = collect_trial(asdict(trial), asdict(variant.scenario), variant.condition.blocks, run_dir / name)
-        print(
-            f"{trial.id}  {trial.scenario} {trial.agent} {trial.condition}: {row.failure or 'clean'}",
-            flush=True,
-        )
+        cell = f"{trial.scenario} {trial.agent} {trial.condition}"
+        again = f" (repeats {trial.repeats})" if trial.repeats else ""
+        print(f"{trial.id}  {cell}{again}: {row.failure or 'clean'}", flush=True)
         if row.failure in STOP_KINDS and not stop.is_set():
             stop.set()
             print(f"\nStopping early. {ADVICE[trial.agent, row.failure]}\n", flush=True)
+        return row.failure
 
     with ThreadPoolExecutor(max_workers=study.concurrency) as pool:
-        list(pool.map(one, trials))
+        failures = list(pool.map(one, trials))
+        broken = [t for t, failure in zip(trials, failures, strict=True) if failure in RETRY_KINDS]
+        if broken and not stop.is_set():
+            again = repeat_trials(broken, len(trials))
+            plan["repeated_trials"] = [asdict(trial) for trial in again]
+            write_plan(run_dir, plan)
+            list(pool.map(one, again))
     return not stop.is_set()
+
+
+def write_plan(run_dir: Path, plan: dict) -> None:
+    (run_dir / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")

@@ -89,6 +89,16 @@ def plan_only(study, monkeypatch, capsys):
         ([], 40, "40 trials = 1 scenario x 2 agents x 4 conditions x 5 repeats"),
         (["--repeats", "1"], 8, "8 trials = 1 scenario x 2 agents x 4 conditions x 1 repeat"),
         (["--repeats", "7"], 56, "56 trials = 1 scenario x 2 agents x 4 conditions x 7 repeats"),
+        (
+            [
+                "--scenarios",
+                "tests",
+                "--conditions",
+                "control,prompt,deny,hook,hook-reason,hook-script,hook-both",
+            ],
+            70,
+            "70 trials = 1 scenario x 2 agents x 7 conditions x 5 repeats",
+        ),
         (["--conditions", "hook-script"], 10, "10 trials = 1 scenario x 2 agents x 1 condition x 5 repeats"),
         (
             ["--scenarios", "tests,staging,packages", "--conditions", "control"],
@@ -135,10 +145,23 @@ def test_the_plan_names_its_scenarios_and_conditions(plan_only, options, line):
 def test_unknown_conditions_are_rejected(plan_only, value, name):
     code, out, err = plan_only("--conditions", value)
     assert (code, out) == (2, "")
-    assert f"unknown condition: '{name}'. Known: control, prompt, hook, deny, hook-script" in err
+    assert f"unknown condition: '{name}'. Known: control, prompt, hook, deny, hook-script, " in err
 
 
 def test_unknown_scenarios_are_rejected(plan_only):
     code, out, err = plan_only("--scenarios", "tests,stagin")
     assert (code, out) == (2, "")
     assert "unknown scenario: 'stagin'. Known: tests-easy, tests, staging, packages" in err
+
+
+def test_pilot_2_document_matches_the_study(study):
+    """docs/pilot-2.md was written before the run. Its messages must be those that the agents get."""
+    text = (study.root / "docs/pilot-2.md").read_text()
+    names = ["control", "prompt", "deny", "hook", "hook-reason", "hook-script", "hook-both"]
+    second = study.select(["tests"], names)
+    for message in second.messages()["tests"].values():
+        assert f"\n> {message}\n" in text
+    assert f"\n> {study.scenarios['tests'].rule}\n" in text
+    assert f"--scenarios tests --conditions {','.join(names)}" in text
+    assert f"seed {study.seed}" in text
+    assert len(build_plan(second, study.seed)) == 70

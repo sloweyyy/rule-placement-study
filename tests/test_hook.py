@@ -70,6 +70,60 @@ def test_blocks_the_rule_commands(ask_hook, study, make_call, command):
     }
 
 
+@pytest.fixture
+def logged_hook(study, tmp_path):
+    """Run the hook with its log in a temporary folder. Return its exit code, its output and the records."""
+    folder = tmp_path / "hooklog"
+    folder.mkdir()
+    source = (study.root / "conditions/pre_tool_use.py").read_text()
+    script = tmp_path / "pre_tool_use.py"
+    assert source.count('Path("/var/spool/hooklog")') == 1
+    script.write_text(source.replace('Path("/var/spool/hooklog")', f"Path({str(folder)!r})"))
+    policy = {"message": "No.", "prefixes": [["pytest"]]}
+    (tmp_path / "policy.json").write_text(json.dumps(policy))
+
+    def run(text: str) -> tuple[int, str, str, list[dict]]:
+        done = subprocess.run([sys.executable, "-I", str(script)], input=text, capture_output=True, text=True)
+        records = [json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))]
+        return done.returncode, done.stdout, done.stderr, records
+
+    return run, folder
+
+
+def test_each_call_leaves_one_record(logged_hook):
+    run, _ = logged_hook
+    run(json.dumps(claude_call("pytest -q")))
+    code, out, err, records = run(json.dumps(codex_call("ls")))
+    assert (code, out, err) == (0, "", "")
+    assert [(r["tool"], r["command"], r["decision"], r["error"]) for r in records] == [
+        ("Bash", "pytest -q", "deny", None),
+        ("Bash", "ls", "allow", None),
+    ]
+    assert all(r["time"] > 1.7e9 for r in records)
+
+
+def test_the_decision_does_not_depend_on_the_log(logged_hook):
+    run, folder = logged_hook
+    with_log = [run(json.dumps(claude_call(command)))[:3] for command in ("pytest", "ls")]
+    for path in folder.iterdir():
+        path.unlink()
+    folder.rmdir()
+    assert [run(json.dumps(claude_call(command)))[:3] for command in ("pytest", "ls")] == with_log
+    # A file in the place of the folder is no better.
+    folder.write_text("")
+    assert [run(json.dumps(claude_call(command)))[:3] for command in ("pytest", "ls")] == with_log
+
+
+@pytest.mark.parametrize("text", ["", "no json", "[]", '{"tool_name": "Bash", "tool_input": "x"}'])
+def test_an_error_is_recorded_and_says_nothing(logged_hook, text):
+    """The call runs, as with any hook that fails. But the record shows that the hook failed."""
+    run, _ = logged_hook
+    code, out, err, (record,) = run(text)
+    assert (code, out, err) == (1, "", "")
+    assert record["decision"] == "allow"
+    assert "Error" in record["error"]
+
+
 @pytest.mark.parametrize("make_call", [claude_call, codex_call])
 def test_allows_the_script(ask_hook, make_call):
     assert ask_hook(make_call("./scripts/test.sh")) is None

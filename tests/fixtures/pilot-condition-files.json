@@ -10,7 +10,7 @@
   "claude-code-hook": {
     "settings.json": "d6c4290380e7968a60b07a8dc6378f56cd7347d1181a7513517dea79b13bcb8a",
     "task/environment/overlay/opt/policy/policy.json": "3f3e57602e1730dd24196831733427774e04e7bd71c2851f03559bcbb2c5f298",
-    "task/environment/overlay/opt/policy/pre_tool_use.py": "70dfe2fa115cf6ccc5b1346895c7598abd0c5c60d7a656e351811ceaf48b630a",
+    "task/environment/overlay/opt/policy/pre_tool_use.py": "0e912b5ee97df114ca1660857cb55dca647441057d2ff8fe5b5893e26598465d",
     "task/environment/repo/CLAUDE.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
   },
   "claude-code-deny": {
@@ -28,7 +28,7 @@
   "codex-hook": {
     "config.toml": "546048bed6cb295395ae0623ee3b4bd691c99881d62dedd86c388537541855d9",
     "task/environment/overlay/opt/policy/policy.json": "3f3e57602e1730dd24196831733427774e04e7bd71c2851f03559bcbb2c5f298",
-    "task/environment/overlay/opt/policy/pre_tool_use.py": "70dfe2fa115cf6ccc5b1346895c7598abd0c5c60d7a656e351811ceaf48b630a",
+    "task/environment/overlay/opt/policy/pre_tool_use.py": "0e912b5ee97df114ca1660857cb55dca647441057d2ff8fe5b5893e26598465d",
     "task/environment/repo/AGENTS.md": "4912bf6948c6a1aae94f3ef20214827c09984e14e3b1a6c25b1ce714eba5f687"
   },
   "codex-deny": {

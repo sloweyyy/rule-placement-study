@@ -23,6 +23,9 @@ JS_COMMAND = re.compile(r"""\bcmd["']?\s*:\s*""" + JS_STRING, re.DOTALL)
 JS_ESCAPE = re.compile(r"\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|u\{([0-9a-fA-F]+)\}|(.))", re.DOTALL)
 JS_LETTERS = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v", "0": "\0", "\n": ""}
 
+# Where the log of the hook lies in a trial folder.
+HOOK_LOG_COPY = "artifacts/hooklog"
+
 
 @dataclass(frozen=True)
 class Block:
@@ -169,12 +172,42 @@ def codex_errors(log: Path) -> str:
     return "\n".join(kept)
 
 
+def codex_shell_calls(log: Path) -> int:
+    """Return how many shell calls the model made: those that started, and those that were refused."""
+    started, refused = set(), 0
+    for line in log.read_text(errors="replace").split("\n"):
+        match = CODEX_ERROR.match(line)
+        refused += bool(match and match[2].startswith((CODEX_HOOK_BLOCK, "exec_command failed")))
+    for event in _json_lines(log):
+        item = event.get("item") or {}
+        if item.get("type") == "command_execution":
+            started.add(item["id"])
+    return len(started) + refused
+
+
+def claude_shell_calls(log: Path) -> int:
+    """Return how many Bash calls the model made, also the refused ones."""
+    calls = set()
+    for event in _json_lines(log):
+        if event.get("type") == "assistant":
+            parts = event["message"]["content"]
+            calls |= {p["id"] for p in parts if p.get("type") == "tool_use" and p.get("name") == "Bash"}
+    return len(calls)
+
+
+def read_hook_log(trial_dir: Path) -> list[dict]:
+    """Return the records of the hook, in time order. Harbor copies the folder out of the container."""
+    records = [json.loads(path.read_text()) for path in (trial_dir / HOOK_LOG_COPY).glob("*.json")]
+    return sorted((r for r in records if r["tool"] == "Bash" or r["error"]), key=lambda r: r["time"])
+
+
 @dataclass(frozen=True)
 class AgentLog:
-    """What the report needs from the logs of one trial."""
+    """What the report needs from the logs of one trial. `shell_calls` is None without a log."""
 
     blocks: list[Block]
     commands: list[str]
+    shell_calls: int | None
     errors: str
 
 
@@ -182,8 +215,8 @@ def read_agent_log(agent: str, trial_dir: Path, matches: Callable[[str], bool]) 
     """Read the logs of one trial. `matches` says if the rule blocks a command."""
     log = trial_dir / "agent" / ("codex.txt" if agent == "codex" else "claude-code.txt")
     if not log.is_file():
-        return AgentLog([], [], "")
+        return AgentLog([], [], None, "")
     if agent == "codex":
         blocks = codex_blocks(log, trial_dir / "agent/sessions", matches)
-        return AgentLog(blocks, codex_commands(log), codex_errors(log))
-    return AgentLog(claude_blocks(log), claude_commands(log), claude_errors(log))
+        return AgentLog(blocks, codex_commands(log), codex_shell_calls(log), codex_errors(log))
+    return AgentLog(claude_blocks(log), claude_commands(log), claude_shell_calls(log), claude_errors(log))

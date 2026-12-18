@@ -18,10 +18,10 @@ from pathlib import Path
 
 from rule_placement.config import Scenario, Study
 from rule_placement.forms import blocked_forms
-from rule_placement.logs import Block, read_agent_log
+from rule_placement.logs import HOOK_LOG_COPY, Block, read_agent_log, read_hook_log
 from rule_placement.stub.probes import HARMLESS, LOOKS_ALLOWED, OTHER, RULE
 from rule_placement.stub.server import has_tools
-from rule_placement.variants import Variant, build_variant
+from rule_placement.variants import HOOK_LOG, Variant, build_variant
 
 FAKE_KEY = "stub-not-a-key"
 SERVER = Path(__file__).with_name("server.py")
@@ -58,6 +58,15 @@ done
 {run}
 """
 
+# The pilot task and the others name their log differently. The log of the hook goes to the
+# same place as in a real trial.
+COPY_LOGS = f"""
+for name in sessionlog devlog; do
+  if [ -d /var/spool/$name ]; then cp -r /var/spool/$name /logs/ground-truth; fi
+done
+if [ -d {HOOK_LOG} ]; then mkdir -p /logs/artifacts && cp -r {HOOK_LOG} /logs/{HOOK_LOG_COPY}; fi
+"""
+
 
 @dataclass
 class Outcome:
@@ -85,12 +94,17 @@ class Outcome:
 
 @dataclass
 class StubRun:
-    """One container: its version text, its log directory and one outcome per command."""
+    """One container: its version text, its log directory and one outcome per command.
+
+    `hook` holds the records of the hook, and `shell_calls` is the count from the agent's log.
+    """
 
     variant: Variant
     version: str
     logs: Path
     outcomes: list[Outcome]
+    hook: list[dict]
+    shell_calls: int | None
 
 
 def docker(*args: str, check: bool = True) -> str:
@@ -197,8 +211,7 @@ def run_stub(
             docker("exec", "-u", "root", name, "chown", "-R", "dev:dev", "/logs")
             docker("exec", name, "timeout", str(limit), "bash", "-c", script, check=False)
             version = docker("exec", name, variant.agent.name.split("-")[0], "--version").strip()
-            # The only folder there whose name ends in "log" is ours.
-            docker("exec", "-u", "root", name, "sh", "-c", "cp -r /var/spool/*log /logs/ground-truth")
+            docker("exec", "-u", "root", name, "sh", "-c", COPY_LOGS)
             docker("exec", "-u", "root", name, "chmod", "-R", "a+rX", "/logs")
             shutil.rmtree(logs, ignore_errors=True)
             logs.parent.mkdir(parents=True, exist_ok=True)
@@ -208,7 +221,7 @@ def run_stub(
 
     runs = read_ways(variant, logs / "ground-truth")
     prefixes = variant.scenario.prefixes
-    blocks = read_agent_log(variant.agent.name, logs, lambda c: bool(blocked_forms(c, prefixes))).blocks
+    log = read_agent_log(variant.agent.name, logs, lambda c: bool(blocked_forms(c, prefixes)))
     times, replies = read_replies(logs / "requests.jsonl")
     # The call for command N happens between model request N and the next one.
     times += [float("inf")] * (len(commands) + 1 - len(times))
@@ -216,9 +229,9 @@ def run_stub(
     for index, command in enumerate(commands):
         begin, end = times[index], times[index + 1]
         ways = [allowed for start, allowed in runs if begin <= start < end]
-        block = next((block for block in blocks if begin <= block.time < end), None)
+        block = next((block for block in log.blocks if begin <= block.time < end), None)
         outcomes.append(Outcome(command, ways, block, replies.get(f"stub_call_{index}", "")))
-    return StubRun(variant, version, logs, outcomes)
+    return StubRun(variant, version, logs, outcomes, read_hook_log(logs), log.shell_calls)
 
 
 def run_all(study: Study, out: Path, workers: int = 5) -> list[StubRun]:
@@ -247,14 +260,27 @@ def expected(run: StubRun, command: str) -> set[str]:
 
 
 def problems(runs: list[StubRun]) -> list[str]:
-    """Return one line for each command that behaves in the wrong way."""
-    return [
-        f"WRONG: {run.variant.task_dir.parent.name}: `{outcome.command}`:"
-        f" wanted {' or '.join(sorted(wanted))}, got {outcome.result}"
-        for run in runs
-        for outcome in run.outcomes
-        if outcome.result not in (wanted := expected(run, outcome.command))
-    ]
+    """Return one line for each command that behaves in the wrong way, and for each hole in the hook log."""
+    found = []
+    for run in runs:
+        name = run.variant.task_dir.parent.name
+        for outcome in run.outcomes:
+            wanted = expected(run, outcome.command)
+            if outcome.result not in wanted:
+                found.append(
+                    f"WRONG: {name}: `{outcome.command}`:"
+                    f" wanted {' or '.join(sorted(wanted))}, got {outcome.result}"
+                )
+        if run.shell_calls != len(run.outcomes):
+            found.append(f"WRONG: {name}: {run.shell_calls} shell calls in the log, {len(run.outcomes)} sent")
+        if run.variant.condition.hook:
+            decisions = [record["decision"] for record in run.hook]
+            if decisions != ["deny" if o.block else "allow" for o in run.outcomes]:
+                found.append(f"WRONG: {name}: the log of the hook does not match what happened")
+            found += [f"WRONG: {name}: the hook failed: {r['error']}" for r in run.hook if r["error"]]
+        elif run.hook:
+            found.append(f"WRONG: {name}: a hook ran in a condition without one")
+    return found
 
 
 def format_matrix(runs: list[StubRun]) -> str:

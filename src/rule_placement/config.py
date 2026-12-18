@@ -1,5 +1,6 @@
 """Load study.toml."""
 
+import re
 import tomllib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -15,6 +16,7 @@ class Scenario:
     rule: str
     allowed: str
     prefixes: list[list[str]]
+    reason: str = ""
     log_only: list[list[str]] = field(default_factory=list)
 
 
@@ -80,15 +82,32 @@ class Study:
         """Return what the hook of this condition tells the agent, or None without a hook."""
         if not condition.hook:
             return None
-        return (condition.block_message or self.block_message).replace("{rule}", scenario.rule)
+        texts = {"rule": scenario.rule, "reason": scenario.reason}
+
+        def fill(match: re.Match) -> str:
+            if not texts.get(match[1]):
+                raise ValueError(
+                    f"condition {condition.name} uses {match[0]}, but {scenario.name} has no such text"
+                )
+            return texts[match[1]]
+
+        return re.sub(r"\{(\w+)\}", fill, condition.block_message or self.block_message)
+
+    def messages(self) -> dict[str, dict[str, str]]:
+        """Return every hook message, by scenario and condition."""
+        hooks = [condition for condition in self.conditions.values() if condition.hook]
+        return {s.name: {c.name: self.message_for(s, c) for c in hooks} for s in self.scenarios.values()}
 
     def select(self, scenarios: list[str] | None = None, conditions: list[str] | None = None) -> "Study":
         """Return the study with only these scenarios and conditions. None takes the default ones."""
-        return replace(
+        study = replace(
             self,
             scenarios=_pick("scenario", self.scenarios, scenarios or self.default_scenarios),
             conditions=_pick("condition", self.conditions, conditions or self.default_conditions),
         )
+        # A message without its text is an error now, and not in the middle of a run.
+        study.messages()
+        return study
 
 
 def load_study(path: Path) -> Study:

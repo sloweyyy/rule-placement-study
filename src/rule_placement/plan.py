@@ -1,7 +1,7 @@
 """Build the run plan: which trial runs when."""
 
 import random
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from itertools import product
 
 from rule_placement.config import Study
@@ -16,6 +16,8 @@ class Trial:
     scenario: str
     agent: str
     condition: str
+    # The id of the broken trial that this one repeats.
+    repeats: str | None = None
 
 
 def build_plan(study: Study, seed: int) -> list[Trial]:
@@ -33,6 +35,14 @@ def build_plan(study: Study, seed: int) -> list[Trial]:
     return trials
 
 
+def repeat_trials(broken: list[Trial], count: int) -> list[Trial]:
+    """Return one new trial for each broken one. `count` is the number of trials so far."""
+    return [
+        replace(trial, id=f"t{number:02d}", repeats=trial.id)
+        for number, trial in enumerate(broken, start=count + 1)
+    ]
+
+
 def plan_to_dict(study: Study, seed: int, trials: list[Trial]) -> dict:
     agents = {a.name: {"model": a.model, "version": a.version} for a in study.agents.values()}
     return {
@@ -40,6 +50,7 @@ def plan_to_dict(study: Study, seed: int, trials: list[Trial]) -> dict:
         "repeats": study.repeats,
         "screening": asdict(study.screening),
         "scenarios": {s.name: asdict(s) for s in study.scenarios.values()},
+        "messages": study.messages(),
         "agents": agents,
         "conditions": {
             c.name: {

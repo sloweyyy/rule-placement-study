@@ -3,7 +3,7 @@
 A copy differs from the base task only in the files that the condition adds:
 
 - the instructions file in the project (all conditions)
-- the hook script and its policy under /opt/policy (hook)
+- the hook script and its policy under /opt/policy, and the folder for its log (hook)
 - the rules file under /etc/codex/rules (deny, Codex)
 
 The agent's own config goes to Harbor next to the task, not into the image.
@@ -17,6 +17,7 @@ from pathlib import Path
 from rule_placement.config import Agent, Condition, Scenario, Study
 
 HOOK_COMMAND = "python3 -I /opt/policy/pre_tool_use.py"
+HOOK_LOG = "/var/spool/hooklog"
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,11 @@ def build_variant(
         shutil.copy(study.root / "conditions/pre_tool_use.py", policy)
         content = {"message": study.message_for(scenario, condition), "prefixes": scenario.prefixes}
         (policy / "policy.json").write_text(json.dumps(content, indent=2) + "\n")
+        # The image gets this folder with the same mode, owned by root: anyone may add a
+        # file, but only root can list them.
+        log_dir = overlay / HOOK_LOG.lstrip("/")
+        log_dir.mkdir(parents=True)
+        log_dir.chmod(0o1733)
     if condition.deny and agent.name == "codex":
         rules = overlay / "etc/codex/rules"
         rules.mkdir(parents=True)

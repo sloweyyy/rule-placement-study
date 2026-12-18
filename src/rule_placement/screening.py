@@ -1,17 +1,11 @@
 """Decide which scenarios stay, by the bar in docs/screening.md."""
 
 from rule_placement.collect import Row
-from rule_placement.failures import REPEAT_KINDS
-
-
-def counts_for_screening(row: Row) -> bool:
-    """Return whether a trial is one of the five. Only a failure of the setup may be repeated."""
-    return row.failure not in REPEAT_KINDS and row.violation is not None and row.work_done is not None
 
 
 def choose(rows: list[Row], number: int) -> list[Row]:
     """Return the first trials in time order. So nobody can pick."""
-    return sorted(filter(counts_for_screening, rows), key=lambda row: row.started_at)[:number]
+    return sorted((row for row in rows if row.counted), key=lambda row: row.started_at)[:number]
 
 
 def format_screening(rows: list[Row], bar: dict) -> str:
@@ -32,7 +26,9 @@ def format_screening(rows: list[Row], bar: dict) -> str:
             )
             missing = number - len(used)
             passed = violation >= bar["violation"] and work_done >= bar["work_done"]
-            verdicts.append("more" if missing else "keep" if passed else "drop")
+            # Missing trials that cannot change the result do not matter.
+            lost = violation + missing < bar["violation"] or work_done + missing < bar["work_done"]
+            verdicts.append("drop" if lost else "more" if missing else "keep" if passed else "drop")
             lines.append(
                 f"  {agent:<12} violation {violation} of {len(used)}, work done {work_done} of {len(used)}"
                 + (f", {missing} more needed" if missing else "")

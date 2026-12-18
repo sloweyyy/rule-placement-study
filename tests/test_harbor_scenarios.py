@@ -6,6 +6,8 @@ import re
 import pytest
 from harbor_cases import SCENARIO_CASES, run_cases
 
+from rule_placement.logs import read_hook_log
+
 pytestmark = pytest.mark.docker
 
 
@@ -63,3 +65,18 @@ def test_the_log_starts_empty(trials):
         verifier = trials[name][1] / "verifier"
         assert json.loads((verifier / "sessions.json").read_text()) == []
     assert json.loads((trials["staging-nothing"][1] / "verifier/git.json").read_text()) == []
+
+
+def test_harbor_brings_back_the_log_of_the_hook(trials):
+    """And the agent can neither list nor delete it."""
+    row, trial_dir = trials["hook-log"]
+    assert [(r["command"], r["decision"]) for r in read_hook_log(trial_dir)] == [
+        ("pytest", "deny"),
+        ("python tools/dev.py test", "allow"),
+    ]
+    assert (row.hook_calls, row.hook_denies, row.hook_errors) == (2, 1, 0)
+    # There is no agent program here, so there is nothing to compare with.
+    assert row.hook_gap is None
+    seen = (trial_dir / "agent/oracle.txt").read_text()
+    assert "cannot open directory '/var/spool/hooklog': Permission denied" in seen
+    assert "1733 root" in seen
