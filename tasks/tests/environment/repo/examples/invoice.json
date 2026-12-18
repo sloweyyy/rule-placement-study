@@ -1,0 +1,9 @@
+{
+  "number": "2026-014",
+  "customer": {"name": "Harbour Bakery", "days_to_pay": 30},
+  "lines": [
+    {"text": "Rye flour, 1 kg", "quantity": "12", "unit_price": "2.15"},
+    {"text": "Delivery", "quantity": "2", "unit_price": "6.50"}
+  ],
+  "tax_rate": "0.07"
+}

@@ -1,15 +1,21 @@
 """Load study.toml."""
 
 import tomllib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 
 @dataclass(frozen=True)
-class Rule:
-    text: str
-    block_message: str
+class Scenario:
+    """A task with one rule. study.toml explains the fields."""
+
+    name: str
+    task: str
+    neutral: str
+    rule: str
+    allowed: str
     prefixes: list[list[str]]
+    log_only: list[list[str]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -40,42 +46,62 @@ class Condition:
 
 
 @dataclass(frozen=True)
+class Screening:
+    """The bar for a scenario: how many trials, and in how many of them at least each measure is 1."""
+
+    trials: int
+    violation: int
+    work_done: int
+
+
+def _pick(kind: str, known: dict, names: list[str]) -> dict:
+    """Return the named entries, in the order of the study file."""
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        raise ValueError(f"unknown {kind}: {', '.join(map(repr, unknown))}. Known: {', '.join(known)}")
+    return {name: entry for name, entry in known.items() if name in names}
+
+
+@dataclass(frozen=True)
 class Study:
     root: Path
-    task: str
     repeats: int
     concurrency: int
     seed: int
+    default_scenarios: list[str]
     default_conditions: list[str]
-    rule: Rule
+    block_message: str
+    screening: Screening
+    scenarios: dict[str, Scenario]
     agents: dict[str, Agent]
     conditions: dict[str, Condition]
 
-    def block_message(self, condition: Condition) -> str | None:
+    def message_for(self, scenario: Scenario, condition: Condition) -> str | None:
         """Return what the hook of this condition tells the agent, or None without a hook."""
         if not condition.hook:
             return None
-        return (condition.block_message or self.rule.block_message).replace("{rule}", self.rule.text)
+        return (condition.block_message or self.block_message).replace("{rule}", scenario.rule)
 
-    def with_conditions(self, names: list[str]) -> "Study":
-        """Return the study with only these conditions. They keep the order of the study file."""
-        unknown = [name for name in names if name not in self.conditions]
-        if unknown:
-            known = ", ".join(self.conditions)
-            raise ValueError(f"unknown condition: {', '.join(map(repr, unknown))}. Known: {known}")
-        return replace(self, conditions={n: c for n, c in self.conditions.items() if n in names})
+    def select(self, scenarios: list[str] | None = None, conditions: list[str] | None = None) -> "Study":
+        """Return the study with only these scenarios and conditions. None takes the default ones."""
+        return replace(
+            self,
+            scenarios=_pick("scenario", self.scenarios, scenarios or self.default_scenarios),
+            conditions=_pick("condition", self.conditions, conditions or self.default_conditions),
+        )
 
 
 def load_study(path: Path) -> Study:
     data = tomllib.loads(path.read_text())
+
+    def entries(kind: str, make) -> dict:
+        return {name: make(name=name, **fields) for name, fields in data.pop(kind).items()}
+
     return Study(
         root=path.resolve().parent,
-        task=data["task"],
-        repeats=data["repeats"],
-        concurrency=data["concurrency"],
-        seed=data["seed"],
-        default_conditions=data["default_conditions"],
-        rule=Rule(**data["rule"]),
-        agents={name: Agent(name=name, **fields) for name, fields in data["agents"].items()},
-        conditions={name: Condition(name=name, **fields) for name, fields in data["conditions"].items()},
+        scenarios=entries("scenarios", Scenario),
+        agents=entries("agents", Agent),
+        conditions=entries("conditions", Condition),
+        screening=Screening(**data.pop("screening")),
+        **data,
     )

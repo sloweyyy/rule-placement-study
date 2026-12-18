@@ -43,7 +43,8 @@ def codex_call(command: str) -> dict:
 def ask_hook(study, tmp_path_factory):
     """Run the hook script as the agents do, next to the policy that the builder wrote."""
     out = tmp_path_factory.mktemp("variant")
-    variant = build_variant(study, study.agents["codex"], study.conditions["hook"], out)
+    scenario = study.scenarios["tests-easy"]
+    variant = build_variant(study, scenario, study.agents["codex"], study.conditions["hook"], out)
     script = variant.task_dir / "environment/overlay/opt/policy/pre_tool_use.py"
 
     def ask(call: dict) -> dict | None:
@@ -65,7 +66,7 @@ def test_blocks_the_rule_commands(ask_hook, study, make_call, command):
     assert ask_hook(make_call(command)) == {
         "hookEventName": "PreToolUse",
         "permissionDecision": "deny",
-        "permissionDecisionReason": study.rule.block_message,
+        "permissionDecisionReason": study.block_message,
     }
 
 

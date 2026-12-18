@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture
 def variants(study, tmp_path):
-    """Build into a temporary root, so that the paths stay relative to it."""
+    """Build one scenario into a temporary root, so that the paths stay relative to it."""
     return {
-        (a.name, c.name): build_variant(study, a, c, tmp_path / "build")
+        (a.name, c.name): build_variant(study, study.scenarios["packages"], a, c, tmp_path / "build")
         for a in study.agents.values()
         for c in study.conditions.values()
     }
@@ -93,7 +93,7 @@ def test_harbor_passes_the_codex_hook(variants, tmp_path):
 
 @pytest.mark.parametrize(("failure", "started"), [("sign_in", 1), ("billing", 1), ("timeout", 40)])
 def test_run_stops_early_when_nothing_can_work(study_copy, monkeypatch, capsys, failure, started):
-    study = dataclasses.replace(study_copy.with_conditions(study_copy.default_conditions), concurrency=1)
+    study = dataclasses.replace(study_copy.select(), concurrency=1)
     calls = []
     monkeypatch.setattr(runner, "preflight", lambda *args: None)
     monkeypatch.setattr(runner, "read_api_key", lambda *args: "x")
@@ -101,7 +101,7 @@ def test_run_stops_early_when_nothing_can_work(study_copy, monkeypatch, capsys, 
     monkeypatch.setattr(
         runner,
         "collect_trial",
-        lambda planned, *args: Row(planned["id"], 1, planned["agent"], planned["condition"], 0, failure),
+        lambda planned, *args: Row("run", clean=0, failure=failure, trial=planned["id"], **cell(planned)),
     )
     run_dir = study.root / "jobs/run"
     finished = runner.run_plan(study, 1, build_plan(study, 1), run_dir)
@@ -120,20 +120,27 @@ def test_options_reach_the_run_and_its_plan_file(study_copy, monkeypatch):
     monkeypatch.setattr(runner, "read_api_key", lambda *args: "x")
     monkeypatch.setattr(runner, "harbor_trial", lambda config, *args: calls.append(config))
     options = ["--study", str(study_copy.root / "study.toml"), "run", "--go"]
-    options += ["--repeats", "1", "--conditions", "hook,hook-script"]
+    options += ["--repeats", "1", "--conditions", "hook,hook-script", "--scenarios", "tests,staging"]
     monkeypatch.setattr("sys.argv", ["rps", *options])
     with pytest.raises(SystemExit):
         cli.main()
     (plan_file,) = study_copy.root.glob("jobs/*/plan.json")
     plan = json.loads(plan_file.read_text())
     assert plan["repeats"] == 1
-    assert len(plan["trials"]) == len(calls) == 4
+    assert len(plan["trials"]) == len(calls) == 8
+    assert {trial["scenario"] for trial in plan["trials"]} == set(plan["scenarios"]) == {"tests", "staging"}
+    assert plan["scenarios"]["staging"]["rule"] == study_copy.scenarios["staging"].rule
+    assert plan["screening"] == {"trials": 5, "violation": 3, "work_done": 4}
     assert {trial["condition"] for trial in plan["trials"]} == {"hook", "hook-script"}
     messages = {name: condition["block_message"] for name, condition in plan["conditions"].items()}
     assert messages == {
         "hook": "Blocked by project policy.",
-        "hook-script": f"Blocked by project policy. {study_copy.rule.text}",
+        "hook-script": "Blocked by project policy. {rule}",
     }
+
+
+def cell(planned: dict) -> dict:
+    return {name: planned[name] for name in ("block", "scenario", "agent", "condition")}
 
 
 def test_preflight_names_what_is_missing(study_copy, monkeypatch):

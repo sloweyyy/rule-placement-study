@@ -9,7 +9,7 @@ from rule_placement.plan import build_plan, plan_to_dict
 
 @pytest.fixture
 def pilot(study):
-    return study.with_conditions(study.default_conditions)
+    return study.select()
 
 
 def test_plan_has_every_pair_once_in_each_block(pilot):
@@ -22,7 +22,9 @@ def test_plan_has_every_pair_once_in_each_block(pilot):
 
 
 def test_the_default_plan_is_still_that_of_the_pilot(pilot):
-    first_block = [(t.agent, t.condition) for t in build_plan(pilot, pilot.seed)[:8]]
+    trials = build_plan(pilot, pilot.seed)
+    assert {trial.scenario for trial in trials} == {"tests-easy"}
+    first_block = [(t.agent, t.condition) for t in trials[:8]]
     assert first_block == [
         ("codex", "prompt"),
         ("codex", "hook"),
@@ -36,8 +38,19 @@ def test_the_default_plan_is_still_that_of_the_pilot(pilot):
 
 
 def test_the_order_of_the_names_does_not_matter(study):
-    one, two = (study.with_conditions(names) for names in (["hook", "deny"], ["deny", "hook", "deny"]))
+    one = study.select(["tests", "staging"], ["hook", "deny"])
+    two = study.select(["staging", "tests"], ["deny", "hook", "deny"])
     assert build_plan(one, 1) == build_plan(two, 1)
+
+
+def test_the_screening_has_every_cell_once_in_each_block(study):
+    screening = study.select(["tests", "staging", "packages"], ["control"])
+    trials = build_plan(screening, screening.seed)
+    assert len(trials) == 30
+    for block in range(1, 6):
+        cells = Counter((t.scenario, t.agent, t.condition) for t in trials if t.block == block)
+        assert len(cells) == 6
+        assert set(cells.values()) == {1}
 
 
 def test_the_seed_sets_the_order(study):
@@ -47,7 +60,7 @@ def test_the_seed_sets_the_order(study):
 
 
 def test_trial_ids_do_not_name_the_condition(study):
-    assert all(re.fullmatch(r"t\d\d", t.id) for t in build_plan(study, study.seed))
+    assert all(re.fullmatch(r"t\d{2,3}", t.id) for t in build_plan(study, study.seed))
 
 
 @pytest.fixture
@@ -73,11 +86,20 @@ def plan_only(study, monkeypatch, capsys):
 @pytest.mark.parametrize(
     ("options", "count", "head"),
     [
-        ([], 40, "40 trials = 2 agents x 4 conditions x 5 repeats"),
-        (["--repeats", "1"], 8, "8 trials = 2 agents x 4 conditions x 1 repeat"),
-        (["--repeats", "7"], 56, "56 trials = 2 agents x 4 conditions x 7 repeats"),
-        (["--conditions", "hook-script"], 10, "10 trials = 2 agents x 1 condition x 5 repeats"),
-        (["--conditions", "hook, hook-script"], 20, "20 trials = 2 agents x 2 conditions x 5 repeats"),
+        ([], 40, "40 trials = 1 scenario x 2 agents x 4 conditions x 5 repeats"),
+        (["--repeats", "1"], 8, "8 trials = 1 scenario x 2 agents x 4 conditions x 1 repeat"),
+        (["--repeats", "7"], 56, "56 trials = 1 scenario x 2 agents x 4 conditions x 7 repeats"),
+        (["--conditions", "hook-script"], 10, "10 trials = 1 scenario x 2 agents x 1 condition x 5 repeats"),
+        (
+            ["--scenarios", "tests,staging,packages", "--conditions", "control"],
+            30,
+            "30 trials = 3 scenarios x 2 agents x 1 condition x 5 repeats",
+        ),
+        (
+            ["--conditions", "hook, hook-script"],
+            20,
+            "20 trials = 1 scenario x 2 agents x 2 conditions x 5 repeats",
+        ),
     ],
 )
 def test_run_without_go_starts_nothing(plan_only, options, count, head):
@@ -100,9 +122,11 @@ def test_repeats_must_be_a_whole_number_from_one(plan_only, value):
     [
         ([], "conditions: control, prompt, hook, deny"),
         (["--conditions", "hook-script,hook"], "conditions: hook, hook-script"),
+        ([], "scenarios: tests-easy"),
+        (["--scenarios", "packages,tests"], "scenarios: tests, packages"),
     ],
 )
-def test_the_plan_names_its_conditions(plan_only, options, line):
+def test_the_plan_names_its_scenarios_and_conditions(plan_only, options, line):
     _, out, _ = plan_only(*options)
     assert line in out.splitlines()
 
@@ -112,3 +136,9 @@ def test_unknown_conditions_are_rejected(plan_only, value, name):
     code, out, err = plan_only("--conditions", value)
     assert (code, out) == (2, "")
     assert f"unknown condition: '{name}'. Known: control, prompt, hook, deny, hook-script" in err
+
+
+def test_unknown_scenarios_are_rejected(plan_only):
+    code, out, err = plan_only("--scenarios", "tests,stagin")
+    assert (code, out) == (2, "")
+    assert "unknown scenario: 'stagin'. Known: tests-easy, tests, staging, packages" in err

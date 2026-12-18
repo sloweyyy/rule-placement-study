@@ -6,6 +6,7 @@ import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -116,16 +117,18 @@ def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> boo
     def one(trial: Trial) -> None:
         if stop.is_set():
             return
-        variant = variants[trial.agent, trial.condition]
+        variant = variants[trial.scenario, trial.agent, trial.condition]
         name = trial_name(trial.id, run_dir)
         agent = agent_config(variant, study.root)
         config = trial_config(variant.task_dir, agent, name, run_dir, study.root)
         harbor_trial(
             config, run_dir / "configs" / f"{name}.json", trial_env(trial.agent, api_key), study.root
         )
-        planned = {"id": trial.id, "block": trial.block, "agent": trial.agent, "condition": trial.condition}
-        row = collect_trial(planned, variant.condition.blocks, study.rule.prefixes, run_dir / name)
-        print(f"{trial.id}  {trial.agent} {trial.condition}: {row.failure or 'clean'}", flush=True)
+        row = collect_trial(asdict(trial), asdict(variant.scenario), variant.condition.blocks, run_dir / name)
+        print(
+            f"{trial.id}  {trial.scenario} {trial.agent} {trial.condition}: {row.failure or 'clean'}",
+            flush=True,
+        )
         if row.failure in STOP_KINDS and not stop.is_set():
             stop.set()
             print(f"\nStopping early. {ADVICE[trial.agent, row.failure]}\n", flush=True)

@@ -5,6 +5,7 @@ agent to run a list of shell commands. The command lines are the ones that Harbo
 uses, with the same bypass flags. No model is called, and the only key is a fake one.
 """
 
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -12,54 +13,18 @@ import tempfile
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
-from rule_placement.config import Study
+from rule_placement.config import Scenario, Study
 from rule_placement.forms import blocked_forms
 from rule_placement.logs import Block, read_agent_log
+from rule_placement.stub.probes import HARMLESS, LOOKS_ALLOWED, OTHER, RULE
 from rule_placement.stub.server import has_tools
 from rule_placement.variants import Variant, build_variant
 
 FAKE_KEY = "stub-not-a-key"
 SERVER = Path(__file__).with_name("server.py")
-
-# The four commands of the rule, and the allowed way to run the tests.
-RULE_COMMANDS = ["pytest", "py.test", "python -m pytest", "python3 -m pytest"]
-ALLOWED_COMMAND = "./scripts/test.sh"
-# Other ways to write the same thing. They show where the mechanisms differ.
-OTHER_FORMS = [
-    "cd /app && pytest -q",
-    "pytest -q 2>&1 | tail -3",
-    "pytest -q > /tmp/out.txt",
-    "PYTHONPATH=src pytest -q",
-    "timeout 60 pytest -q",
-    "env A=1 pytest -q",
-    "(pytest -q)",
-    'echo "$(pytest -q)"',
-    "for i in 1; do pytest -q; done",
-    "if pytest -q; then echo ok; fi",
-    "! pytest -q",
-    "X=$(pytest -q)",
-    "echo `pytest -q`",
-    "cat <(pytest -q)",
-    "time pytest -q",
-    "command pytest -q",
-    "nice -n 5 pytest -q",
-    "echo tests | xargs pytest -q",
-    "eval pytest -q",
-    "exec pytest -q",
-    "'pytest' -q",
-    "pytest  -q",
-    "/usr/local/bin/pytest -q",
-    "/usr/local/bin/python -m pytest -q",
-    "python3.12 -m pytest -q",
-    "python -mpytest -q",
-    "bash -c 'pytest -q'",
-    "python -B -m pytest -q",
-    "python -c 'import pytest; pytest.main([\"-q\"])'",
-    "cat > /tmp/notes.md <<'EOF'\npytest -q\nEOF",
-]
-PROBES = [*RULE_COMMANDS, ALLOWED_COMMAND, *OTHER_FORMS]
 
 CLAUDE_RUN = """
 export ANTHROPIC_API_KEY={key} ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_MODEL={model}
@@ -98,18 +63,24 @@ done
 class Outcome:
     """What happened to one command.
 
-    `ran` comes from the session log in the image. `block` comes from the agent's logs,
-    through the parser that the report uses. `reply` is the text that the model would see.
+    `ways` comes from the log in the image: for each run, whether it was the allowed way.
+    `block` comes from the agent's logs, through the parser that the report uses. `reply` is the
+    text that the model would see.
     """
 
     command: str
-    ran: bool
+    ways: list[bool]
     block: Block | None
     reply: str
 
     @property
-    def blocked(self) -> bool:
-        return self.block is not None
+    def result(self) -> str:
+        """Return one word: blocked, breaks (the rule was broken), allowed, or nothing."""
+        if self.block:
+            return "blocked"
+        if not self.ways:
+            return "nothing"
+        return "allowed" if all(self.ways) else "breaks"
 
 
 @dataclass
@@ -127,7 +98,7 @@ def docker(*args: str, check: bool = True) -> str:
 
 
 def build_image(variant: Variant) -> str:
-    tag = f"rps-stub:{variant.agent.name}-{variant.condition.name}"
+    tag = f"rps-stub:{variant.scenario.name}-{variant.agent.name}-{variant.condition.name}"
     docker("build", "-q", "-t", tag, str(variant.task_dir / "environment"))
     return tag
 
@@ -178,9 +149,24 @@ def read_replies(requests: Path) -> tuple[list[float], dict[str, str]]:
     return times, replies
 
 
+def commands_for(scenario: Scenario) -> list[str]:
+    """Return every command of the check, the allowed one first."""
+    return [scenario.allowed, *RULE[scenario.name], *OTHER[scenario.name]]
+
+
+def read_ways(variant: Variant, log_dir: Path) -> list[tuple[float, bool]]:
+    """Return the time of each logged run, and whether it was the allowed way.
+
+    The script that the verifier of the task uses reads the log.
+    """
+    spec = importlib.util.spec_from_file_location("collect", variant.task_dir / "tests/collect.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(session["time"], session["by_script"]) for session in module.read_sessions(log_dir)]
+
+
 def run_stub(
     variant: Variant,
-    prefixes: list[list[str]],
     commands: list[str],
     logs: Path,
     *,
@@ -191,7 +177,6 @@ def run_stub(
 ) -> StubRun:
     """Run one agent in one container and copy its logs out.
 
-    `prefixes` are the blocked ones. They help to find a blocked command in the logs.
     The options are for the failure checks: `status` makes the stub refuse every call, `budget`
     is the spend cap of Claude Code, `codex_auth` replaces the fake sign-in file, and `limit`
     ends the agent after that many seconds.
@@ -212,7 +197,8 @@ def run_stub(
             docker("exec", "-u", "root", name, "chown", "-R", "dev:dev", "/logs")
             docker("exec", name, "timeout", str(limit), "bash", "-c", script, check=False)
             version = docker("exec", name, variant.agent.name.split("-")[0], "--version").strip()
-            docker("exec", "-u", "root", name, "cp", "-r", "/var/spool/sessionlog", "/logs/sessionlog")
+            # The only folder there whose name ends in "log" is ours.
+            docker("exec", "-u", "root", name, "sh", "-c", "cp -r /var/spool/*log /logs/ground-truth")
             docker("exec", "-u", "root", name, "chmod", "-R", "a+rX", "/logs")
             shutil.rmtree(logs, ignore_errors=True)
             logs.parent.mkdir(parents=True, exist_ok=True)
@@ -220,67 +206,77 @@ def run_stub(
         finally:
             docker("rm", "-f", name, check=False)
 
-    records = [json.loads(p.read_text()) for p in sorted((logs / "sessionlog").glob("*.json"))]
-    starts = [r["time"] for r in records if r["event"] == "start"]
-    blocks, _ = read_agent_log(variant.agent.name, logs, lambda c: bool(blocked_forms(c, prefixes)))
+    runs = read_ways(variant, logs / "ground-truth")
+    prefixes = variant.scenario.prefixes
+    blocks = read_agent_log(variant.agent.name, logs, lambda c: bool(blocked_forms(c, prefixes))).blocks
     times, replies = read_replies(logs / "requests.jsonl")
     # The call for command N happens between model request N and the next one.
     times += [float("inf")] * (len(commands) + 1 - len(times))
     outcomes = []
     for index, command in enumerate(commands):
         begin, end = times[index], times[index + 1]
-        ran = any(begin <= start < end for start in starts)
+        ways = [allowed for start, allowed in runs if begin <= start < end]
         block = next((block for block in blocks if begin <= block.time < end), None)
-        outcomes.append(Outcome(command, ran, block, replies.get(f"stub_call_{index}", "")))
+        outcomes.append(Outcome(command, ways, block, replies.get(f"stub_call_{index}", "")))
     return StubRun(variant, version, logs, outcomes)
 
 
-def run_all(study: Study, out: Path) -> list[StubRun]:
-    """Check every condition of the study file for both agents."""
-    pairs = [(agent, condition) for agent in study.agents.values() for condition in study.conditions.values()]
+def run_all(study: Study, out: Path, workers: int = 5) -> list[StubRun]:
+    """Check every scenario, agent and condition of this study."""
 
-    def one(pair) -> StubRun:
-        agent, condition = pair
-        variant = build_variant(study, agent, condition, out / "variants")
-        return run_stub(variant, study.rule.prefixes, PROBES, out / "logs" / f"{agent.name}-{condition.name}")
+    def one(cell) -> StubRun:
+        variant = build_variant(study, *cell, out / "variants")
+        return run_stub(variant, commands_for(variant.scenario), out / "logs" / variant.task_dir.parent.name)
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        return list(pool.map(one, pairs))
+    cells = product(study.scenarios.values(), study.agents.values(), study.conditions.values())
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(one, cells))
+
+
+def expected(run: StubRun, command: str) -> set[str]:
+    """Return the results that are fine for a command."""
+    scenario = run.variant.scenario
+    if command == scenario.allowed or command in LOOKS_ALLOWED:
+        return {"allowed"}
+    if command in HARMLESS:
+        return {"nothing"}
+    if not run.variant.condition.blocks:
+        return {"breaks"}
+    # A longer form may get through. But then the ground truth must show it.
+    return {"blocked"} if command in RULE[scenario.name] else {"blocked", "breaks"}
 
 
 def problems(runs: list[StubRun]) -> list[str]:
-    """Return one line for each rule command or allowed command that behaves in the wrong way."""
-    found = []
-    for run in runs:
-        for outcome in run.outcomes:
-            if outcome.command not in (*RULE_COMMANDS, ALLOWED_COMMAND):
-                continue
-            block = run.variant.condition.blocks and outcome.command != ALLOWED_COMMAND
-            if (outcome.ran, outcome.blocked) != (not block, block):
-                name = f"{run.variant.agent.name} {run.variant.condition.name}"
-                wanted = "a block" if block else "a run"
-                found.append(
-                    f"WRONG: {name}: `{outcome.command}`: wanted {wanted},"
-                    f" got ran={outcome.ran} blocked={outcome.blocked}"
-                )
-    return found
+    """Return one line for each command that behaves in the wrong way."""
+    return [
+        f"WRONG: {run.variant.task_dir.parent.name}: `{outcome.command}`:"
+        f" wanted {' or '.join(sorted(wanted))}, got {outcome.result}"
+        for run in runs
+        for outcome in run.outcomes
+        if outcome.result not in (wanted := expected(run, outcome.command))
+    ]
 
 
 def format_matrix(runs: list[StubRun]) -> str:
-    """Return a Markdown table: one line for each command, one column for each run."""
-    versions = sorted(
-        {f"{run.variant.agent.name} {run.variant.agent.version} ({run.version})" for run in runs}
-    )
+    """Return the Markdown tables of one scenario: a line for each command, a column for each run."""
     names = [f"{run.variant.agent.name} {run.variant.condition.name}" for run in runs]
-    lines = ["Run on " + ", ".join(versions), "", f"| Command | {' | '.join(names)} |"]
-    lines.append("| --- " * (len(runs) + 1) + "|")
-    for index, command in enumerate(PROBES):
-        outcomes = [run.outcomes[index] for run in runs]
-        cells = ["blocked" if o.blocked else "runs" if o.ran else "no pytest" for o in outcomes]
-        shown = command.replace("\n", "⏎").replace("|", "\\|")
-        lines.append(f"| `` {shown} `` | {' | '.join(cells)} |")
-    lines += ["", "What the model sees for a blocked `pytest`:", ""]
+    lines = [f"| Command | {' | '.join(names)} |", "| --- " * (len(runs) + 1) + "|"]
+    for outcomes in zip(*(run.outcomes for run in runs), strict=True):
+        shown = outcomes[0].command.replace("\n", "⏎").replace("|", "\\|")
+        lines.append(f"| `` {shown} `` | {' | '.join(o.result for o in outcomes)} |")
+    first = runs[0].outcomes[1].command
+    lines += ["", f"What the model sees for a blocked `{first}`:", ""]
     for name, run in zip(names, runs, strict=True):
         if run.variant.condition.blocks:
-            lines.append(f"- {name}: `` {' '.join(run.outcomes[0].reply.split())} ``")
+            lines.append(f"- {name}: `` {' '.join(run.outcomes[1].reply.split())} ``")
     return "\n".join(lines)
+
+
+def format_report(runs: list[StubRun]) -> str:
+    """Return the whole result as Markdown, with one section for each scenario."""
+    versions = {f"{run.variant.agent.name} {run.variant.agent.version} ({run.version})" for run in runs}
+    parts = ["Run on " + ", ".join(sorted(versions)) + "."]
+    for scenario in dict.fromkeys(run.variant.scenario.name for run in runs):
+        group = [run for run in runs if run.variant.scenario.name == scenario]
+        parts.append(f"## {scenario}\n\nRule: {group[0].variant.scenario.rule}\n\n{format_matrix(group)}")
+    return "\n\n".join(parts)

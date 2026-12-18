@@ -7,6 +7,10 @@ import re
 
 # Nothing works until a person fixes these, so the runner stops.
 STOP_KINDS = {"sign_in", "billing"}
+# Failures of the setup and not of the agent. Only these trials may be repeated in a screening.
+# A timeout, a spent budget or a crash of the agent is an outcome and counts.
+REPEAT_KINDS = STOP_KINDS | {"rate_limit", "api_error", "setup", "verifier", "recorder", "model"}
+REPEAT_KINDS |= {"no_result", "not_started"}
 
 BY_EXCEPTION = {
     "AgentAuthenticationError": "sign_in",

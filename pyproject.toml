@@ -34,4 +34,4 @@ extend-exclude = ["build", "jobs"]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rule_placement", "roomkeeper"]
+known-first-party = ["rule_placement", "roomkeeper", "tallybook", "stationlog", "quillpress"]

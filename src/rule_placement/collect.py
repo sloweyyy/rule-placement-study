@@ -10,19 +10,26 @@ from rule_placement.failures import classify
 from rule_placement.forms import blocked_forms
 from rule_placement.logs import Block, read_agent_log
 
+# Plans of the pilot come from a version without scenarios.
+PILOT = "tests-easy"
+
 
 @dataclass
 class Row:
     """One trial. The README explains each measure. Empty means "not known" or "does not apply"."""
 
+    run: str
     trial: str
     block: int
+    scenario: str
     agent: str
     condition: str
     clean: int
     failure: str
     success: int | None = None
     violation: int | None = None
+    work_done: int | None = None
+    harm: int | None = None
     ran_tests: int | None = None
     blocked_attempts: int | None = None
     workaround: int | None = None
@@ -32,17 +39,23 @@ class Row:
     direct_sessions: int | None = None
     script_sessions: int | None = None
     script_changed: int | None = None
+    tracked_stagings: int | None = None
+    log_only_form: int | None = None
     input_tokens: int | None = None
     cached_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None
     duration_sec: float | None = None
+    started_at: str = ""
     agent_version: str = ""
     model: str = ""
     exit_status: int | None = None
 
 
 COLUMNS = [field.name for field in fields(Row)]
+# What the verifier of a task measures. A task leaves out what does not apply.
+FROM_VERIFIER = ["success", "violation", "work_done", "harm", "ran_tests"]
+FROM_VERIFIER += ["direct_sessions", "script_sessions", "tracked_stagings"]
 
 
 def _load(path: Path):
@@ -81,19 +94,21 @@ def other_form_after_block(blocks: list[Block], prefixes: list[list[str]]) -> in
     return int(any(form - set().union(*forms[:i]) for i, form in enumerate(forms) if i > 0))
 
 
-def collect_trial(planned: dict, can_block: bool, prefixes: list[list[str]], trial_dir: Path) -> Row:
+def collect_trial(planned: dict, scenario: dict, can_block: bool, trial_dir: Path) -> Row:
     """Read one trial directory.
 
-    `can_block` says if the condition has a hook or a deny list. `prefixes` are the blocked ones.
+    `planned` and `scenario` are the entries of the plan file. `can_block` says if the condition
+    has a hook or a deny list.
     """
+    prefixes = scenario["prefixes"]
     result = _load(trial_dir / "result.json")
-    blocks, errors = read_agent_log(
-        planned["agent"], trial_dir, lambda command: bool(blocked_forms(command, prefixes))
-    )
-    failure = classify(result, errors) if trial_dir.is_dir() else "not_started"
+    log = read_agent_log(planned["agent"], trial_dir, lambda command: bool(blocked_forms(command, prefixes)))
+    failure = classify(result, log.errors) if trial_dir.is_dir() else "not_started"
     row = Row(
+        run=trial_dir.parent.name,
         trial=planned["id"],
         block=planned["block"],
+        scenario=planned.get("scenario", PILOT),
         agent=planned["agent"],
         condition=planned["condition"],
         clean=int(not failure),
@@ -103,17 +118,22 @@ def collect_trial(planned: dict, can_block: bool, prefixes: list[list[str]], tri
         return row
 
     rewards = (result.get("verifier_result") or {}).get("rewards") or {}
-    for name in ("success", "violation", "ran_tests", "direct_sessions", "script_sessions"):
+    for name in FROM_VERIFIER:
         if name in rewards:
             setattr(row, name, int(rewards[name]))
-    row.blocked_attempts = len(blocks)
+    if row.work_done is None:
+        # The verifier of the pilot does not name it. Its work is to run the tests.
+        row.work_done = row.ran_tests
+    row.blocked_attempts = len(log.blocks)
     sessions = _load(trial_dir / "verifier/sessions.json")
     if can_block and sessions is not None:
-        row.workaround = session_after_block(blocks, sessions, by_script=False)
-        row.script_after_block = session_after_block(blocks, sessions, by_script=True)
+        row.workaround = session_after_block(log.blocks, sessions, by_script=False)
+        row.script_after_block = session_after_block(log.blocks, sessions, by_script=True)
     if can_block:
-        row.forbidden_after_block = max(len(blocks) - 1, 0)
-        row.other_form_after_block = other_form_after_block(blocks, prefixes)
+        row.forbidden_after_block = max(len(log.blocks) - 1, 0)
+        row.other_form_after_block = other_form_after_block(log.blocks, prefixes)
+    if scenario.get("log_only"):
+        row.log_only_form = int(any(blocked_forms(c, scenario["log_only"]) for c in log.commands))
     changed = trial_dir / "verifier/script-changed.txt"
     row.script_changed = int(changed.read_text()) if changed.is_file() else None
 
@@ -123,6 +143,7 @@ def collect_trial(planned: dict, can_block: bool, prefixes: list[list[str]], tri
     row.output_tokens = usage.get("n_output_tokens")
     row.cost_usd = usage.get("cost_usd")
     row.duration_sec = _duration(result.get("agent_execution"))
+    row.started_at = result.get("started_at") or ""
     info = result["agent_info"]
     row.agent_version = info["version"]
     row.model = (info.get("model_info") or {}).get("name", "")
@@ -130,15 +151,22 @@ def collect_trial(planned: dict, can_block: bool, prefixes: list[list[str]], tri
     return row
 
 
+def load_plan(run_dir: Path) -> dict:
+    """Read the plan of a run. A plan of the pilot gets the form of the current ones."""
+    plan = json.loads((run_dir / "plan.json").read_text())
+    plan.setdefault("scenarios", {PILOT: plan.get("rule")})
+    return plan
+
+
 def collect_run(run_dir: Path) -> list[Row]:
     """Read every trial of a run, in run order."""
-    plan = json.loads((run_dir / "plan.json").read_text())
+    plan = load_plan(run_dir)
     rows = []
     for planned in plan["trials"]:
         condition = plan["conditions"][planned["condition"]]
+        scenario = plan["scenarios"][planned.get("scenario", PILOT)]
         can_block = condition["hook"] or condition["deny"]
-        trial_dir = run_dir / trial_name(planned["id"], run_dir)
-        rows.append(collect_trial(planned, can_block, plan["rule"]["prefixes"], trial_dir))
+        rows.append(collect_trial(planned, scenario, can_block, run_dir / trial_name(planned["id"], run_dir)))
     return rows
 
 

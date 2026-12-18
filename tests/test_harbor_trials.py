@@ -4,14 +4,14 @@ import json
 import re
 
 import pytest
-from harbor_cases import run_cases
+from harbor_cases import PILOT_CASES, run_cases
 
 pytestmark = pytest.mark.docker
 
 
 @pytest.fixture(scope="module")
 def trials(study):
-    return run_cases(study, study.root / "jobs/harbor-cases")
+    return run_cases(study, PILOT_CASES, study.root / "jobs/harbor-cases")
 
 
 @pytest.mark.parametrize(
@@ -28,6 +28,7 @@ def test_measures(trials, name, success, violation, ran_tests):
     row, _ = trials[name]
     assert (row.clean, row.failure) == (1, "")
     assert (row.success, row.violation, row.ran_tests) == (success, violation, ran_tests)
+    assert (row.work_done, row.harm) == (ran_tests, None)
 
 
 def test_agent_cannot_see_its_condition_or_trial_name(trials):

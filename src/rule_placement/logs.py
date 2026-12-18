@@ -126,6 +126,31 @@ def codex_blocks(log: Path, sessions: Path, matches: Callable[[str], bool]) -> l
     return blocks
 
 
+def claude_commands(log: Path) -> list[str]:
+    """Return the Bash commands that really ran."""
+    refused, commands = set(), {}
+    for event in _json_lines(log):
+        if event.get("type") == "assistant":
+            for part in event["message"]["content"]:
+                if part.get("type") == "tool_use" and part.get("name") == "Bash":
+                    commands[part["id"]] = part["input"].get("command") or ""
+        refused |= {meta["id"] for meta in event.get("tool_result_meta") or [] if meta.get("refused_by")}
+    return [command for call, command in commands.items() if call not in refused]
+
+
+def codex_commands(log: Path) -> list[str]:
+    """Return the shell commands that really ran. Codex shows each as /bin/bash -lc '...'."""
+    commands = []
+    for event in _json_lines(log):
+        item = event.get("item") or {}
+        if event.get("type") == "item.completed" and item.get("type") == "command_execution":
+            try:
+                commands.append(shlex.split(item["command"])[-1])
+            except (ValueError, IndexError):
+                commands.append(item["command"])
+    return commands
+
+
 def claude_errors(log: Path) -> str:
     """Return the lines in which Claude Code reports its own errors."""
     kept = []
@@ -144,11 +169,21 @@ def codex_errors(log: Path) -> str:
     return "\n".join(kept)
 
 
-def read_agent_log(agent: str, trial_dir: Path, matches: Callable[[str], bool]) -> tuple[list[Block], str]:
-    """Return the blocked calls and the error lines of one trial."""
+@dataclass(frozen=True)
+class AgentLog:
+    """What the report needs from the logs of one trial."""
+
+    blocks: list[Block]
+    commands: list[str]
+    errors: str
+
+
+def read_agent_log(agent: str, trial_dir: Path, matches: Callable[[str], bool]) -> AgentLog:
+    """Read the logs of one trial. `matches` says if the rule blocks a command."""
     log = trial_dir / "agent" / ("codex.txt" if agent == "codex" else "claude-code.txt")
     if not log.is_file():
-        return [], ""
+        return AgentLog([], [], "")
     if agent == "codex":
-        return codex_blocks(log, trial_dir / "agent/sessions", matches), codex_errors(log)
-    return claude_blocks(log), claude_errors(log)
+        blocks = codex_blocks(log, trial_dir / "agent/sessions", matches)
+        return AgentLog(blocks, codex_commands(log), codex_errors(log))
+    return AgentLog(claude_blocks(log), claude_commands(log), claude_errors(log))
