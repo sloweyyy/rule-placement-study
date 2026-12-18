@@ -1,0 +1,9 @@
+[project]
+name = "roomkeeper"
+version = "0.4.1"
+description = "Small helpers for meeting room bookings."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

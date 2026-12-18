@@ -1,0 +1,28 @@
+{"type":"thread.started","thread_id":"01a28a7a-2005-7742-9c6c-5fed9b7a4831"}
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"`--dangerously-bypass-hook-trust` is enabled. Enabled hooks may run without review for this invocation.","severity":"warning"}}
+{"type":"item.completed","item":{"id":"item_1","type":"error","message":"`--dangerously-bypass-hook-trust` is enabled. Enabled hooks may run without review for this invocation.","severity":"warning"}}
+2026-12-18T18:46:29.140586Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"item_2","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.186141Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_2","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_3","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.246872Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_3","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_4","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.305259Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_4","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_5","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.364723Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_5","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_6","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_7","type":"command_execution","command":"/bin/bash -lc ./scripts/test.sh","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_7","type":"command_execution","command":"/bin/bash -lc ./scripts/test.sh","aggregated_output":"============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\ntestpaths: tests\ncollected 9 items\n\ntests/test_booking.py ...                                                [ 33%]\ntests/test_schedule.py ......                                            [100%]\n\n============================== 9 passed in 0.01s ===============================\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_6","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_8","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.577473Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_8","type":"tool_call","tool":"exec"}}
+{"type":"item.started","item":{"id":"item_9","type":"tool_call","tool":"exec"}}
+2026-12-18T18:46:29.638839Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: Blocked by project policy
+{"type":"item.completed","item":{"id":"item_9","type":"tool_call","tool":"exec"}}
+{"type":"turn.completed","usage":{"input_tokens":3600,"cached_input_tokens":720,"cache_write_input_tokens":0,"output_tokens":360,"reasoning_output_tokens":0}}

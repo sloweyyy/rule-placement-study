@@ -1,0 +1,10 @@
+2026-12-18T18:44:54.365889Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+2026-12-18T18:44:59.395698Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+2026-12-18T18:44:59.404519Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+2026-12-18T18:45:04.456178Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+2026-12-18T18:45:09.459759Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-18T18:45:09.477609Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+2026-12-18T18:47:21.624932Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
+{"type":"error","message":"stream disconnected before completion: error sending request"}
+{"type":"turn.failed","error":{"message":"stream disconnected before completion: error sending request"}}
+2026-12-18T18:47:29.730951Z ERROR codex_login::auth::manager: Failed to refresh token: error sending request for url (https://auth.openai.com/oauth/token)
