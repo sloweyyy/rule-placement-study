@@ -291,7 +291,7 @@ python-slugify, tabulate and humanize are MIT, and text-unidecode is under the A
 
 Use the details in [CITATION.cff](CITATION.cff), or this:
 
-> Truong Le Vinh, Phuc (2026). *What happens after a coding agent's command is blocked?* Draft.
+> Truong Le Vinh, Phuc (2026). *Does the denial message matter? Coding agents after a blocked command, from small to frontier models.* Draft.
 > https://github.com/sloweyyy/rule-placement-study
 
 Name the commit that you used, because the draft may change.

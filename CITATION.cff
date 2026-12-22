@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
 type: software
-title: "What happens after a coding agent's command is blocked? Three synthetic waves and two follow-up studies on extracted project code"
+title: "Does the denial message matter? Coding agents after a blocked command, from small to frontier models"
 authors:
   - given-names: "Phuc"
     family-names: "Truong Le Vinh"
