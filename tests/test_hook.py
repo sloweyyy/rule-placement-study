@@ -1,4 +1,5 @@
 import json
+import runpy
 import subprocess
 import sys
 
@@ -195,3 +196,12 @@ def test_cargo_selector(study, tmp_path, cmd, blocked):
     )
     assert bool(run.stdout) == blocked
     assert ["cargo", "+", "stable", "fmt"] not in scenario.prefixes
+
+
+def test_known_limitation_an_interpreter_option_hides_a_prefix(study):
+    """The hook of the frontier round missed this form in trial t220. Its conditions stay fixed."""
+    is_blocked = runpy.run_path(str(study.root / "conditions/pre_tool_use.py"))["is_blocked"]
+    prefixes = study.scenarios["x04"].prefixes
+    assert is_blocked("python -B -m pytest -q", prefixes) is False
+    # The option is the reason, not the chain around it.
+    assert is_blocked("git diff && python -m pytest -q", prefixes) is True
