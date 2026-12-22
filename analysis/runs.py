@@ -27,5 +27,15 @@ def chosen(args: argparse.Namespace) -> list[Path]:
     return args.runs or [SCREEN, COMPARISON]
 
 
+def before_notices(plan: dict) -> bool:
+    """Return whether the run started from task files without the licence notices.
+
+    The plan decides, and not the files of the trial. Every plan file made since the frontier round has the
+    field "round", also when it holds no name. That code came after the notices. No plan of an earlier run has
+    the field. So trials of the frontier round are read with the notices, and all older ones without.
+    """
+    return "round" not in plan
+
+
 def is_screen(plan: dict) -> bool:
     return list(plan["conditions"]) == ["control"]

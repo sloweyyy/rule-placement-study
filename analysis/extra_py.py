@@ -7,8 +7,9 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import strip_notices
 from recorder_audit import commands, outcomes
-from runs import add_runs, chosen, is_screen, joined
+from runs import add_runs, before_notices, chosen, is_screen, joined
 
 from rule_placement.collect import collect_trial, load_plan, trial_name
 
@@ -21,9 +22,19 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def reconstruct(repo, patch):
+def start_files(repo, plan):
+    """Return the project files that the trials of this plan started from.
+
+    The licence notices came after the runs of December, and the source digest covers them. So a plan from
+    before the notices gets the files without them. The frontier round gets the files as they are.
+    """
+    read = strip_notices.original if before_notices(plan) else Path.read_bytes
+    return {str(p.relative_to(repo)): read(p) for p in repo.rglob("*") if p.is_file()}
+
+
+def reconstruct(files, patch):
     """Replay tracked text hunks in memory. Never open a path supplied by a trial."""
-    files = {str(p.relative_to(repo)): p.read_bytes() for p in repo.rglob("*") if p.is_file()}
+    files = dict(files)
     touched = set()
     for section in patch.split("diff --git ")[1:]:
         path = section.splitlines()[0].split(" b/")[-1]
@@ -94,7 +105,7 @@ def routes(folder, row):
     return flags
 
 
-def audit(folder, row, spec):
+def audit(folder, row, spec, plan):
     v = folder / "verifier"
     sessions = load(v / "sessions.json")
     ev = load(v / "evidence.json")
@@ -103,7 +114,7 @@ def audit(folder, row, spec):
     digest = ev["digest"]
     repo = ROOT / "tasks" / row.scenario / "environment/repo"
     target = load(repo.parents[1] / "upstream.json")["modified"]
-    rebuilt, touched = reconstruct(repo, (v / "app.diff").read_text())
+    rebuilt, touched = reconstruct(start_files(repo, plan), (v / "app.diff").read_text())
     flags = routes(folder, row)
     if rebuilt != digest:
         flags.add("diff_unresolved")
@@ -268,7 +279,7 @@ def report(path, through, detail):
         if key in seen:
             raise ValueError(f"Duplicate counted cell {key}")
         seen.add(key)
-        counts, flags = audit(folder, row, spec)
+        counts, flags = audit(folder, row, spec, plan)
         for flag in flags:
             review[flag].append(row.trial)
         groups["all"].update(counts)

@@ -63,6 +63,13 @@ def matches(name: str, data: bytes) -> bool:
     return hashlib.sha256(strip(name, data)).hexdigest() == BEFORE[name]
 
 
+def original(path: Path) -> bytes:
+    """Return a task file as it was before the notices."""
+    name = path.relative_to(ROOT).as_posix()
+    data = path.read_bytes()
+    return strip(name, data) if name in BEFORE else data
+
+
 def main() -> int:
     changed = [name for name in BEFORE if not matches(name, (ROOT / name).read_bytes())]
     for name in changed:

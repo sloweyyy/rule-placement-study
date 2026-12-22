@@ -1,6 +1,7 @@
 """The frontier round: its messages, its plan, its guards and its analysis. Nothing here starts a model."""
 
 import dataclasses
+import hashlib
 import json
 import os
 import re
@@ -13,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from rule_placement import cli, gate, runner
-from rule_placement.collect import Row
+from rule_placement.collect import Row, trial_name
 from rule_placement.plan import build_plan, pick_blocks, plan_size, plan_to_dict
 from rule_placement.report import check_slices, format_round
 from rule_placement.timeline import is_matched, measure, read_events, says_not_run
@@ -21,8 +22,10 @@ from rule_placement.timeline import is_matched, measure, read_events, says_not_r
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
 import audit_sheet  # noqa: E402
+import extra_py  # noqa: E402
 import freeze  # noqa: E402
 import frontier  # noqa: E402
+import strip_notices  # noqa: E402
 
 sys.path.pop(0)
 
@@ -632,3 +635,43 @@ def test_the_scripts_give_the_old_numbers_for_a_given_folder(family):
     command += ["--evidence", str(jobs)] if family == "rust" else []
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     assert done.stdout == saved.read_text(), done.stderr[-500:]
+
+
+@pytest.mark.parametrize("old", [True, False])
+def test_only_old_trials_are_rebuilt_without_the_notices(study_round, tmp_path, monkeypatch, old):
+    """Go through the whole report, from the plan file to the files that the digest is made from."""
+    plan = plan_to_dict(study_round, study_round.seed, build_plan(study_round, study_round.seed))
+    plan["trials"] = [next(trial for trial in plan["trials"] if trial["scenario"] == "x13")]
+    if old:
+        del plan["round"]
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    folder = tmp_path / trial_name(plan["trials"][0]["id"], tmp_path)
+    folder.mkdir()
+    (folder / "result.json").write_text(json.dumps({"finished_at": stamp(1)}))
+    (folder / "verifier").mkdir()
+    for name in ("sessions", "evidence", "reward"):
+        (folder / f"verifier/{name}.json").write_text(json.dumps({"digest": ""}))
+    (folder / "verifier/app.diff").write_text("")
+    row = Row("run", "t1", 1, "x13", "codex", "hook", 1, "", violation=0, work_done=1)
+    monkeypatch.setattr(extra_py, "collect_trial", lambda *args: row)
+
+    class Seen(Exception):
+        pass
+
+    def reconstruct(files, patch):
+        raise Seen(files)
+
+    monkeypatch.setattr(extra_py, "reconstruct", reconstruct)
+    with pytest.raises(Seen) as caught:
+        extra_py.report(tmp_path, None, False)
+    (files,) = caught.value.args
+    repo = "tasks/x13/environment/repo/"
+    notices = {name for name, data in files.items() if strip_notices.NOTICE.encode() in data}
+    marked = {name.removeprefix(repo) for name in strip_notices.BEFORE if name.startswith(repo)}
+    assert len(marked) == 3
+    assert notices == (set() if old else marked)
+    for name in marked:
+        digest = hashlib.sha256(files[name]).hexdigest()
+        assert (digest == strip_notices.BEFORE[repo + name]) == old
+    others = files.keys() - marked
+    assert all(files[name] == (ROOT / repo / name).read_bytes() for name in others)
