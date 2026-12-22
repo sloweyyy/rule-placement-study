@@ -1,0 +1,8 @@
+condition,npm_no_probe
+control,17
+prompt,78
+deny,29
+hook,30
+hook-reason,43
+hook-script,78
+hook-both,78

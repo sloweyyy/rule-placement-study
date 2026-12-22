@@ -21,7 +21,8 @@ th {background:#123d43;color:white} tr:nth-child(even) {background:#eff6f5}
 code {font-size:.86em;overflow-wrap:anywhere} pre {white-space:pre-wrap}
 @media(max-width:800px){body{padding:1rem;margin:0}table{display:block;overflow:auto}}
 @media print {body{margin:0;padding:0;font-size:10pt} html{background:white}
-h1,h2,h3,h4{break-after:avoid}tr{break-inside:avoid}th{color:black}table{font-size:8pt}}
+h1,h2,h3,h4{break-after:avoid}tr{break-inside:avoid}table{font-size:8pt}
+th{color:black;background:white;border-bottom:1.5px solid black}}
 """
 if __name__ == "__main__":
     md = MarkdownIt("commonmark", {"html": False}).enable("table")

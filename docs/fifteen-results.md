@@ -203,7 +203,7 @@ ran its assignment again overnight. The final 69 positions ran sequentially from
 local time, changing concurrency from two to one. The t561 replacement was a violation
 with work and hidden success. Its condition enters none of the planned contrasts.
 The recovery and concurrency change affect the last block. Excluding block five
-descriptively gives 5/72 bare, 39/72 detailed and 65/72 prompt. The detailed-minus-bare
+descriptively gives 6/72 bare, 39/72 detailed and 65/72 prompt. The detailed-minus-bare
 difference was positive in all five blocks.
 
 We joined the original, restored and overnight result directories by planned ID.

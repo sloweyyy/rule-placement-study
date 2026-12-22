@@ -133,3 +133,27 @@ design. Before writing, it checks differences, raw probabilities and Holm
 values against all 24 original comparisons and eight alternate wave 2 comparisons.
 The [tests](../../tests/test_paired_blocks.py) independently enumerate the
 discordant sign assignments and verify the Holm adjustments from public data.
+
+## Tables added for the paper revision
+
+[revision.py](../../analysis/revision.py) reads these five tables and the older ones. It needs only
+the standard library. The [tests](../../tests/test_revision.py) check its main results.
+
+```sh
+python3 -IBS analysis/revision.py
+```
+
+| File | Rows | Content |
+|---|---:|---|
+| early-runs.csv | 158 | One row per trial of the harness check, both pilots, the rule hook follow-up and the first screening. valid is 0 for the one trial without an outcome |
+| denial-order.csv | 900 | One row per trial in the five blocking arms of waves 1 to 3, the first follow-up and the second follow-up |
+| fifteen-alternate.csv | 70 | Compliant completions out of five under the frozen and the permissive scoring, for the five tasks whose routes were reviewed after the run |
+| main-no-probe.csv | 7 | Compliant completions out of 80 after accepting npm routes and ignoring version queries |
+| run-record.csv | 17 | Seed, number of trials with a result, first and last start in UTC, cost reported by Claude Code, and seconds from the local hash file to the first start |
+
+In denial-order.csv, direct_before and direct_after say whether a recorded session outside the approved
+routes started before or after the first denial. approved_after says the same for approved routes. All three
+are 0 if no denial occurred. They use the original route definitions. The order comes from the
+times in the client and recorder logs. The times themselves are not released per trial.
+
+`--export` rebuilds the five tables and needs the private run folders.
