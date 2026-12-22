@@ -319,7 +319,9 @@ the same without our code. The commit that holds this document fixes the rest of
 | `tasks/x04` | `56eccc9d6b8a6572ab6f1e93b766a6241b820662bb595635b998498a310a56e7` |
 | `tasks/x08` | `4b0b6ea63f5a2826b6cafb7e1dee776391d169d82b530e6d95ee90681ef511c5` |
 | `tasks/x11` | `2ad0d723e397e85bce0c1d17377abca967edb4694de00ea3d2708054d6a9ba4a` |
-| `tasks/x13` | `73b42d32f2d299b3eb67c41fc2626a6e2bece4a35bdc2882d38a9f95b540b53e` |
+| `tasks/x13` | `3ac3fb0d5cc8ef7b427d5fef3931792838ff94788972880db9a3b2c23df48f16` |
+
+The x13 hashes include licence notices added before publication; scores of the offline x13 checks are unchanged.
 
 ## Changes after publication
 
