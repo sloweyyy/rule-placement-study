@@ -18,6 +18,7 @@ from rule_placement.collect import Row, trial_name
 from rule_placement.plan import build_plan, pick_blocks, plan_size, plan_to_dict
 from rule_placement.report import check_slices, format_round
 from rule_placement.timeline import is_matched, measure, read_events, says_not_run
+from rule_placement.variants import build_variant
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
@@ -171,9 +172,11 @@ def test_wrong_options_start_nothing(rps, options, error):
 
 def test_only_codex_gets_an_effort(study_round, tmp_path):
     efforts = {}
+    scenario, condition = study_round.scenarios["r05"], study_round.conditions["prompt"]
     for agent in study_round.agents.values():
-        variant = runner.build_all(dataclasses.replace(study_round, agents={agent.name: agent}, root=ROOT))
-        config = runner.agent_config(next(iter(variant.values())), ROOT)
+        # Not in build/ of the repo, where a second run of the tests would collide with this one.
+        variant = build_variant(study_round, scenario, agent, condition, tmp_path / "build")
+        config = runner.agent_config(variant, tmp_path)
         efforts[agent.name] = config["kwargs"].get("reasoning_effort")
         assert config["model_name"] == agent.model
     assert efforts == {"claude-code": None, "codex": "medium"}
