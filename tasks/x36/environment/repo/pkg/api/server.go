@@ -1,3 +1,4 @@
+// Modified for the rule-placement-study benchmark, 2026: excerpt and changes for the experiment. See THIRD_PARTY.md.
 // SPDX-FileCopyrightText: Copyright 2025 Stacklok, Inc.
 // SPDX-License-Identifier: Apache-2.0
 

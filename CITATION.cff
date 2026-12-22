@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+type: software
+title: "What happens after a coding agent's command is blocked? Three synthetic waves and two follow-up studies on extracted project code"
+authors:
+  - given-names: "Phuc"
+    family-names: "Truong Le Vinh"
+    orcid: "https://orcid.org/0009-0000-9221-4185"
+license: MIT
+repository-code: "https://github.com/sloweyyy/rule-placement-study"
+# Add date-released (YYYY-MM-DD) at the first release. The format does not allow an empty value.

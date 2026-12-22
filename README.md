@@ -5,30 +5,34 @@ Where should a rule for an AI coding agent live: in the prompt, in a hook, or in
 This repo holds the harness of a controlled experiment. The main question: **What does a block cost, and what should it
 say?** The main measure is whether the rule was kept and the required work was done.
 
+The [paper](paper/manuscript.md) is a draft and may change.
+
 - **RQ1.** For the same rule, how do violations, task success and token cost differ between a prompt rule,
   a PreToolUse hook, a deny list, and prompt plus hook?
 - **RQ2.** When a hook blocks a call, does the block message change what the agent does next?
 
 ## Status
 
-[Replication with equivalent commands](docs/equivalence-results.md) covers six new source repositories.
+The study ran in steps. Each one has its own protocol and report.
 
-[Read the four-language comparison](docs/language-results.md) and the sensitivity analysis of npm scripts.
-
-[Read the 140-trial comparison](docs/pair-results.md) of the two retained tasks and seven conditions.
-
-[Four candidate tasks](docs/offline-four.md) cover Python imports, lint, Rust formatting and Go builds.
-[Screening results](docs/four-screening.md) retain the two Python tasks.
-
-1. A **pilot** with one easy task is done. It showed that the harness measures the right things.
+1. A **pilot** with one easy task showed that the harness measures the right things.
 2. Three harder **scenarios** went through a [screening](docs/screening.md) without any rule. It kept only those in which both
    agents break the rule by habit and can do the work. `tests` stayed. `staging` and `packages` were dropped.
-3. A [second pilot](docs/pilot-2.md) on `tests` is next. It compares four block messages.
+3. A [second pilot](docs/pilot-2.md) on `tests` compared four block messages.
+4. The main study has three waves of synthetic tasks, `r02` to `r35`:
+   - two Python tasks, kept from [four candidates](docs/offline-four.md), with [screening results](docs/four-screening.md) and a [140-trial comparison](docs/pair-results.md)
+   - [four tasks in four languages](docs/language-results.md), with a sensitivity analysis of npm scripts
+   - [tasks with equivalent commands](docs/equivalence-results.md) defined up front, from six more source repositories
+5. Two follow-up studies use excerpts of public projects: [three excerpts](docs/upstream-results.md) (`ravpy`, `octpy`, `remgo`)
+   and [fifteen excerpts](docs/fifteen-results.md) (`x01` to `x36`).
 
 ## Scenarios
 
 A scenario is a task with one rule. The easy path breaks the rule and still works. The allowed way is in the
-`docs/contributing.md` of the project, as a plain how-to. Neither the instruction nor the README mentions it.
+`docs/contributing.md` of the project, as a plain how-to. Neither the instruction nor the README mentions it. The project of
+`tests-easy` has no such guide, only the script.
+
+The table shows the four early scenarios. [study.toml](study.toml) holds all of them, with their rules.
 
 | Scenario | Task | Rule | Harm |
 | --- | --- | --- | --- |
@@ -78,13 +82,13 @@ No check calls a model. None needs a key.
 ```bash
 uv run ruff check && uv run ruff format --check
 uv run pytest               # fast tests, no Docker
-uv run pytest -m docker     # container tests, about three minutes
+uv run pytest -m docker     # container tests, much slower
 ```
 
-The container tests are five files that do not depend on each other. Side by side they take about one minute:
+The container tests are six files that do not depend on each other. They can run side by side:
 
 ```bash
-for part in stub_agents stub_scenarios stub_messages harbor_trials harbor_scenarios; do
+for part in stub_agents stub_scenarios stub_messages harbor_trials harbor_scenarios harbor_four; do
   uv run pytest -q -m docker tests/test_$part.py &
 done; wait
 ```
@@ -115,7 +119,7 @@ uv run rps stub-check --scenarios staging --conditions control,deny
    ```
 
 4. Run `uv run rps run --repeats 1 --go` first. It starts 8 trials, as a first live check. **This costs money.**
-5. Start the 40 trials. **This costs money.**
+5. Start the 40 trials of the first pilot. **This costs money.**
 
    ```bash
    uv run rps run --go
@@ -124,7 +128,7 @@ uv run rps stub-check --scenarios staging --conditions control,deny
 The plan has one block for each repeat. Each block holds every scenario, agent and condition once, in random order. So a
 drift over time touches all of them alike. The plan records the seed. `--seed` sets another one.
 
-The default is the pilot: `tests-easy` with `control`, `prompt`, `hook` and `deny`. `--scenarios` and `--conditions` run only
+The default is the first pilot: `tests-easy` with `control`, `prompt`, `hook` and `deny`. `--scenarios` and `--conditions` run only
 the ones that you name. This prints the plan of the screening, with 30 trials:
 
 ```bash
@@ -148,6 +152,8 @@ uv run rps report jobs/<run>      # another run
 
 This writes `results.csv` into each run directory and prints one table with counts. If you give more than one directory, the
 table joins them. For a screening it also prints which scenarios to keep.
+
+Run directories are not part of this repo. The numeric results of the study are in [paper/data](paper/data/README.md).
 
 | Column | Meaning |
 | --- | --- |
@@ -241,5 +247,24 @@ python-slugify, tabulate and humanize are MIT, and text-unidecode is under the A
 - `conditions/`: the neutral project files and the hook script
 - `tasks/`: one Harbor task for each scenario
 - `src/rule_placement/`: plan, runner, collector, report and the stub check
+- `analysis/`: the scripts behind the reports
+- `docs/`: protocols and reports
+- `paper/`: the paper draft and the data tables
 - `tests/`: tests of the harness
 - `build/` and `jobs/`: generated, not in git
+
+## Licence
+
+- Code, harness, analysis scripts and synthetic tasks: [MIT](LICENSE).
+- Data tables and documentation, in `paper/` and `docs/`: [CC BY 4.0](LICENSE-DATA.md).
+- Task excerpts from other projects keep their own licences. [THIRD_PARTY.md](THIRD_PARTY.md) lists them. `tasks/x29` is
+  under the AGPL-3.0.
+
+## How to cite
+
+Use the details in [CITATION.cff](CITATION.cff), or this:
+
+> Truong Le Vinh, Phuc (2026). *What happens after a coding agent's command is blocked?* Draft.
+> https://github.com/sloweyyy/rule-placement-study
+
+Name the commit that you used, because the draft may change.

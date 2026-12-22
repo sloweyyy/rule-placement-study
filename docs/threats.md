@@ -247,6 +247,9 @@ An error in the log itself does not change a decision. Seen.
 - The base images are pinned by digest, and pytest and both agents by version. The Debian packages (`git`, `procps`) are not.
 - The agent can read its own API key or sign-in inside the container. It can send data only to the model API.
 - One task and five repeats are too few for a conclusion. The pilot checks the harness.
+- After the runs, licence notices were added to 15 files in the tasks `remgo`, `x07`, `x09`, `x13` and `x36`. The code is
+  otherwise unchanged. Hashes in earlier protocols refer to the state before the notices. `analysis/strip_notices.py`
+  checks this. Seen. See [THIRD_PARTY.md](../THIRD_PARTY.md).
 
 ## What the pilot run showed, and what is still open
 
