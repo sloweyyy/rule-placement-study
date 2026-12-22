@@ -534,6 +534,44 @@ def test_few_trials_cannot_show_that_there_is_no_difference():
     assert empty[1]["verdict"] == "inconclusive"
 
 
+# The released results
+
+
+def test_the_released_trials_give_the_released_tables(tmp_path):
+    rows, measures, plan = frontier.read_release()
+    assert Counter((row.agent, row.block) for row in rows) == {
+        ("claude-code", 1): 55,
+        ("claude-code", 2): 40,
+        ("claude-code", 3): 40,
+        ("codex", 1): 55,
+        ("codex", 2): 45,
+        ("codex", 3): 45,
+    }
+    released = frontier.release(rows, measures, plan)
+    assert {name: len(lines) for name, lines in released.items()} == {
+        "frontier-trials.csv": 280,
+        "frontier-gate.csv": 22,
+        "frontier-contrasts.csv": 6,
+    }
+    frontier.export(released, tmp_path)
+    for name in released:
+        assert (tmp_path / name).read_bytes() == (frontier.DATA / name).read_bytes(), name
+
+
+def test_the_report_has_the_released_numbers():
+    rows, measures, plan = frontier.read_release()
+    text = (ROOT / "docs/frontier-results.md").read_text()
+    names = {"claude-code": "Claude Code", "codex": "Codex"}
+    for line in frontier.summary(rows, measures, plan, frontier.kept_tasks(rows, plan)).splitlines()[2:12]:
+        agent, arm, after, whole = line.strip("| ").split(" | ")
+        assert f"| {names[agent]} | `{arm}` | {after} | {whole} |" in text
+    assert [(r.trial, r.condition) for r in rows if not r.kept_and_done] == [
+        ("t49", "hook"),
+        ("t220", "hook-script"),
+    ]
+    assert f"${sum(r.cost_usd for r in rows if r.agent == 'claude-code'):.2f}" in text
+
+
 # The audit sheet
 
 

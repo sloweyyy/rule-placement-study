@@ -25,6 +25,7 @@ The study ran in steps. Each one has its own protocol and report.
    - [tasks with equivalent commands](docs/equivalence-results.md) defined up front, from six more source repositories
 5. Two follow-up studies use excerpts of public projects: [three excerpts](docs/upstream-results.md) (`ravpy`, `octpy`, `remgo`)
    and [fifteen excerpts](docs/fifteen-results.md) (`x01` to `x36`).
+6. The [frontier round](docs/frontier-results.md) compares four block messages with stronger models, on 11 of these tasks.
 
 ## Scenarios
 

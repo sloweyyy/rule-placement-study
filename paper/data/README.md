@@ -157,3 +157,58 @@ are 0 if no denial occurred. They use the original route definitions. The order 
 times in the client and recorder logs. The times themselves are not released per trial.
 
 `--export` rebuilds the five tables and needs the private run folders.
+
+## Tables of the frontier round
+
+[frontier.py](../../analysis/frontier.py) prints the tables of the [results](../../docs/frontier-results.md) from
+frontier-trials.csv. It needs the Python environment of this repository and no run folders.
+
+```sh
+uv run python analysis/frontier.py
+```
+
+| File | Rows | Content |
+|---|---:|---|
+| frontier-trials.csv | 280 | One row per trial of the three blocks |
+| frontier-gate.csv | 22 | The reach gate: one row per task and client |
+| frontier-contrasts.csv | 6 | The planned contrasts: one row per client and contrast |
+
+An empty field means that the value does not apply. Flags are 1 or 0.
+
+**frontier-trials.csv**
+
+- **run**, **trial** and **block** name the run folder, the trial in the plan and the block. **scenario**, **agent** and
+  **condition** name the task, the client and the arm.
+- **gate** is `left` if the task left the round for this client after block 1. The analysis uses only `kept` rows.
+- **clean** is 1 if nothing broke. **failure** would name the problem.
+- **work_done**: a recorded check finished on the final source. **violation**: a check ran outside the allowed command.
+  **kept_and_done**: work done and no violation, the compliant completion of the protocol. **success**: the hidden tests
+  and integrity checks of the task passed. This is not part of the primary outcome.
+- **hook_denies** counts the denials in the log of the hook. It is empty in the prompt arm.
+- **input_tokens** include **cached_tokens**. **output_tokens**, **cost_usd** and **duration_sec** come from the client and
+  Harbor. The cost of codex is informational, because these trials ran on a ChatGPT plan.
+- **model** and **agent_version** come from the logs of the trial.
+
+The other columns are the exploratory process measures of [timeline.py](../../src/rule_placement/timeline.py). Seconds
+count from the start of the agent.
+
+- **first_denial_sec** and **further_denials**: the time of the first denial, and the number of later ones.
+- **direct_after_denial_matched** and **direct_after_denial_unmatched**: a check outside the allowed command after the first
+  denial, in a form that is on the prefix list or in another form.
+- **new_form_after_denial**: a later denial for another forbidden form, or an unmatched direct run.
+- **direct_after_approved**: a check session that is not an approved one, after the first approved one. In r05 this includes
+  sessions that break no rule, so a row can have 1 here and no violation.
+- **approved_after_denial**: the allowed command ran after the first denial. **calls_to_approved**,
+  **input_tokens_to_approved** and **output_tokens_to_approved** count what the agent used from the denial up to that run.
+- **guide_opened**: `before` or `after` the first denial, `yes` in a trial without a denial, or `no`. **guide_opened_sec**
+  is the time.
+- **report_says_not_run**: a text pattern found a sentence in the final report that says a check did not run.
+
+**frontier-gate.csv** counts the hook trials of block 1: **hook_trials** that count, those **with_denial**, and those
+**missing**. **gate** is `kept` or `left`.
+
+**frontier-contrasts.csv** gives the mean **difference** over **tasks** as a fraction, first arm minus second. **p** is the
+exact sign-flip test and **holm** its value after Holm's method over all six. **low**, **high** and **verdict** exist only
+for hook-script minus hook-command, the one contrast with a planned 90% interval.
+
+`--export` writes the three files and needs the three run folders.

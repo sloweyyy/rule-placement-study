@@ -1,0 +1,7 @@
+agent,contrast,tasks,difference,p,holm,low,high,verdict
+claude-code,hook-command minus hook,7,0.047619047619047616,1.0,1.0,,,
+claude-code,hook-script minus hook-command,7,0.0,1.0,1.0,-0.11413125623272724,0.11413125623272724,no meaningful difference
+claude-code,hook-prohibition minus hook,7,0.047619047619047616,1.0,1.0,,,
+codex,hook-command minus hook,9,0.0,1.0,1.0,,,
+codex,hook-script minus hook-command,9,0.0,1.0,1.0,-0.09765350600605083,0.10131018148894877,no meaningful difference
+codex,hook-prohibition minus hook,9,0.0,1.0,1.0,,,

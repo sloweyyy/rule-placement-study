@@ -1,6 +1,9 @@
 """Analysis of the frontier round, as fixed in docs/frontier-protocol.md before the first trial. No API calls.
 
 Usage: uv run python analysis/frontier.py jobs/<block 1> [jobs/<block 2> jobs/<block 3>] [--out FOLDER]
+
+Without run folders it prints the same tables from the released files in paper/data. `--export` writes these
+files from the private run folders.
 """
 
 import argparse
@@ -14,11 +17,14 @@ from pathlib import Path
 from statistics import mean
 
 from rule_placement.collect import Row, collect_run, load_plan, trial_name
+from rule_placement.config import load_study
 from rule_placement.gate import format_gate, leaves, reach
+from rule_placement.plan import plan_to_dict
 from rule_placement.report import check_slices, hook_problem
 from rule_placement.timeline import Measures, guide_lines, measure
 
 ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "paper/data"
 # First minus second.
 CONTRASTS = [("hook-command", "hook"), ("hook-script", "hook-command"), ("hook-prohibition", "hook")]
 SAME = ("hook-script", "hook-command")
@@ -27,6 +33,12 @@ MARGIN = 0.15
 Z = 1.6448536269514722
 KEPT = ["run", "trial", "block", "scenario", "agent", "condition", "failure", "kept_and_done", "work_done"]
 KEPT += ["violation", "success", "hook_denies", "cost_usd", "input_tokens", "output_tokens"]
+# The columns of frontier-trials.csv, without the process measures. The gate stands after the condition.
+PUBLIC = ["run", "trial", "block", "scenario", "agent", "condition", "clean", "failure", "kept_and_done"]
+PUBLIC += ["work_done", "violation", "success", "hook_denies", "input_tokens", "cached_tokens"]
+PUBLIC += ["output_tokens", "cost_usd", "duration_sec", "model", "agent_version"]
+TEXT = {"run", "trial", "scenario", "agent", "condition", "failure", "model", "agent_version", "guide_opened"}
+CONTRAST_COLUMNS = ["agent", "contrast", "tasks", "difference", "p", "holm", "low", "high", "verdict"]
 
 
 def sign_flip(differences: list[Fraction]) -> Fraction:
@@ -182,22 +194,20 @@ def summary(rows: list[Row], measures: list[Measures], plan: dict, tasks: dict[s
     return "\n".join(lines)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument("run_dirs", type=Path, nargs="+")
-    parser.add_argument("--out", type=Path, help="folder for trials.csv, with one line for each trial")
-    args = parser.parse_args()
-    rows, measures, plan = load(args.run_dirs)
+def kept_tasks(rows: list[Row], plan: dict) -> dict[str, list[str]]:
+    """Return the tasks that stayed at the reach gate, for each client."""
     cells = reach(rows, plan)
-    print(f"\n{format_gate(cells)}\n")
-    tasks = {
+    return {
         agent: [task for task in plan["scenarios"] if not leaves(cells[task, agent])]
         for agent in plan["agents"]
     }
-    print(summary(rows, measures, plan, tasks))
-    print("\nPlanned contrasts, compliant completion after a denial, mean over tasks:")
+
+
+def tables(rows: list[Row], measures: list[Measures], plan: dict) -> str:
+    """Return everything that this script prints about the counted trials."""
+    tasks = kept_tasks(rows, plan)
+    lines = [f"\n{format_gate(reach(rows, plan))}\n", summary(rows, measures, plan, tasks)]
+    lines.append("\nPlanned contrasts, compliant completion after a denial, mean over tasks:")
     for entry in contrasts(rows, list(plan["agents"]), tasks):
         shown = "-" if entry["difference"] is None else f"{100 * entry['difference']:+.1f} points"
         text = f"  {entry['agent']:<12} {entry['contrast']:<30} {shown}, {entry['tasks']} tasks"
@@ -206,7 +216,84 @@ def main() -> None:
             text += (
                 f", 90% interval {100 * entry['low']:+.1f} to {100 * entry['high']:+.1f}: {entry['verdict']}"
             )
-        print(text)
+        lines.append(text)
+    return "\n".join(lines)
+
+
+def release(rows: list[Row], measures: list[Measures], plan: dict) -> dict[str, list[dict]]:
+    """Return the rows of the three released files."""
+    tasks = kept_tasks(rows, plan)
+    trials = []
+    for row, found in zip(rows, measures, strict=True):
+        entry = {name: getattr(row, name) for name in PUBLIC}
+        gate = {"gate": "kept" if row.scenario in tasks[row.agent] else "left"}
+        cell = {name: entry.pop(name) for name in PUBLIC[: PUBLIC.index("condition") + 1]}
+        trials.append(cell | gate | entry | asdict(found))
+    cells = []
+    for (scenario, agent), denials in reach(rows, plan).items():
+        known = [count for count in denials if count is not None]
+        cells.append(
+            {
+                "scenario": scenario,
+                "agent": agent,
+                "hook_trials": len(known),
+                "with_denial": sum(count > 0 for count in known),
+                "missing": len(denials) - len(known),
+                "gate": "left" if leaves(denials) else "kept",
+            }
+        )
+    found = [
+        {name: entry.get(name) for name in CONTRAST_COLUMNS}
+        for entry in contrasts(rows, list(plan["agents"]), tasks)
+    ]
+    return {"frontier-trials.csv": trials, "frontier-gate.csv": cells, "frontier-contrasts.csv": found}
+
+
+def export(released: dict[str, list[dict]], folder: Path) -> None:
+    for name, lines in released.items():
+        with (folder / name).open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, list(lines[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(lines)
+
+
+def read_release(folder: Path = DATA) -> tuple[list[Row], list[Measures], dict]:
+    """Return what `load` returns, from the released trials. The plan comes from study.toml."""
+    study = load_study(ROOT / "study.toml").for_round("frontier")
+    names = [f.name for f in fields(Measures)]
+    rows, measures = [], []
+    with (folder / "frontier-trials.csv").open(newline="", encoding="utf-8") as stream:
+        for line in csv.DictReader(stream):
+            values = {
+                name: text
+                if name in TEXT
+                else None
+                if text == ""
+                else float(text)
+                if "." in text
+                else int(text)
+                for name, text in line.items()
+                if name != "gate"
+            }
+            measures.append(Measures(**{name: values.pop(name) for name in names}))
+            rows.append(Row(**values))
+    return rows, measures, plan_to_dict(study, study.seed, [])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("run_dirs", type=Path, nargs="*")
+    parser.add_argument("--out", type=Path, help="folder for trials.csv, with one line for each trial")
+    parser.add_argument("--export", action="store_true", help="write the three frontier files of paper/data")
+    args = parser.parse_args()
+    if args.export and not args.run_dirs:
+        parser.error("--export needs the run folders")
+    rows, measures, plan = load(args.run_dirs) if args.run_dirs else read_release()
+    print(tables(rows, measures, plan))
+    if args.export:
+        export(release(rows, measures, plan), DATA)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         with (args.out / "trials.csv").open("w", newline="") as stream:

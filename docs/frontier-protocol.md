@@ -325,4 +325,4 @@ The x13 hashes include licence notices added before publication; scores of the o
 
 ## Changes after publication
 
-None.
+- 22 December 2026: the protocol did not fix the seed of the audit sample. The sample of 40 was drawn with the round's seed, 20261229, after the runs and before anyone scored it.
