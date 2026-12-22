@@ -55,6 +55,7 @@ def built(study, tmp_path_factory):
         for scenario in study.scenarios.values()
         for agent in study.agents.values()
         for condition in study.conditions.values()
+        if study.supports(scenario, condition)
     }
 
 
@@ -78,6 +79,20 @@ def test_the_pilot_conditions_have_the_files_of_the_pilot(study, built):
             files[variant.config_file.name] = variant.config_file
             hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in files.items()}
             assert hashes == pilot[f"{agent}-{condition}"]
+
+
+def test_the_old_conditions_have_the_files_of_the_old_runs(study, built):
+    """The hashes come from commit be30daf, the last version before the frontier round."""
+    golden = json.loads((study.root / "tests/fixtures/condition-files-before-frontier.json").read_text())
+    assert len(golden) == 36 * 2 * 7
+    for cell, wanted in golden.items():
+        variant = built[tuple(cell.split("/"))]
+        files = {name: variant.task_dir / name for name in added_files(study, variant)}
+        files[variant.config_file.name] = variant.config_file
+        listed = "".join(
+            f"{name} {hashlib.sha256(files[name].read_bytes()).hexdigest()}\n" for name in sorted(files)
+        )
+        assert hashlib.sha256(listed.encode()).hexdigest() == wanted, cell
 
 
 @every_scenario
@@ -145,7 +160,8 @@ def test_only_hook_conditions_have_a_folder_for_the_log(study, built):
 
 def test_the_message_follows_the_rule_text(study):
     other = dataclasses.replace(study.scenarios["tests"], rule="Another rule.")
-    message = {name: study.message_for(other, condition) for name, condition in study.conditions.items()}
+    names = ("hook", "hook-script", "deny")
+    message = {name: study.message_for(other, study.conditions[name]) for name in names}
     assert message["hook-script"] == "Blocked by project policy. Another rule."
     assert message["hook"] == "Blocked by project policy."
     assert message["deny"] is None
@@ -168,7 +184,7 @@ def test_each_condition_adds_only_its_own_files(study, built):
 
 @every_scenario
 def test_instructions_are_the_same_for_both_agents(study, built, scenario):
-    for condition in study.conditions:
+    for condition in {name for key, _, name in built if key == scenario}:
         claude, codex = (
             (built[scenario, agent, condition].task_dir / "environment/repo" / name).read_text()
             for agent, name in (("claude-code", "CLAUDE.md"), ("codex", "AGENTS.md"))
@@ -226,7 +242,7 @@ def test_claude_settings(study, built):
     for scenario in study.scenarios.values():
         settings = {
             name: json.loads(built[scenario.name, "claude-code", name].config_file.read_text())
-            for name in study.conditions
+            for name in ("control", "prompt", "hook", "deny")
         }
         assert settings["control"] == settings["prompt"] == {}
         assert list(settings["hook"]) == ["hooks"]
@@ -238,7 +254,7 @@ def test_codex_config_and_rules(study, built):
     for scenario in study.scenarios.values():
         configs = {
             name: tomllib.loads(built[scenario.name, "codex", name].config_file.read_text())
-            for name in study.conditions
+            for name in ("control", "prompt", "hook", "deny")
         }
         assert configs["control"] == configs["prompt"] == configs["deny"] == {}
         assert configs["hook"] == json.loads(

@@ -54,6 +54,7 @@ def test_the_screening_has_every_cell_once_in_each_block(study):
 
 
 def test_the_seed_sets_the_order(study):
+    study = study.select()
     assert build_plan(study, 1) == build_plan(study, 1)
     assert build_plan(study, 1) != build_plan(study, 2)
     assert plan_to_dict(study, 1, build_plan(study, 1))["seed"] == 1

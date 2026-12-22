@@ -7,6 +7,7 @@ from statistics import median
 
 from rule_placement.collect import COLUMNS, Row
 from rule_placement.failures import REPEAT_KINDS
+from rule_placement.plan import fixed_part
 
 # The columns of the table that count trials, and the measures that they count.
 COUNTS = {
@@ -64,6 +65,42 @@ def hook_problem(row: Row) -> str:
 def _describe(row: Row) -> str:
     note = "" if row.counted or row.failure in REPEAT_KINDS else ", and it has no valid measures"
     return f"  {row.run}/{row.trial}  {row.scenario} {row.agent} {row.condition}: {row.failure}{note}"
+
+
+def check_slices(plans: list[dict]) -> None:
+    """Refuse to join runs that are not separate slices of one plan.
+
+    This is only about rounds and about runs with some of their blocks. Other runs may still be joined freely.
+    """
+
+    def is_slice(plan: dict) -> bool:
+        return bool(plan.get("round")) or len(plan.get("blocks") or []) not in (0, plan.get("repeats"))
+
+    if len(plans) < 2 or not any(map(is_slice, plans)):
+        return
+    fixed = [fixed_part(plan) for plan in plans]
+    if any(entry != fixed[0] for entry in fixed):
+        raise ValueError("these runs are not slices of the same plan")
+    blocks = [block for plan in plans for block in plan["blocks"]]
+    if twice := sorted({block for block in blocks if blocks.count(block) > 1}):
+        raise ValueError(f"block {', '.join(map(str, twice))} is in more than one of these runs")
+
+
+def format_round(rows: list[Row], plans: list[dict]) -> str:
+    """Return which blocks are here, and the mean cost of each agent that has a spend cap."""
+    plan = plans[0]
+    blocks = sorted(block for entry in plans for block in entry["blocks"])
+    lines = [f"Round {plan['round']}: block {', '.join(map(str, blocks))} of {plan['repeats']}"]
+    for name, agent in plan["agents"].items():
+        if agent["max_budget_usd"] is None:
+            continue
+        group = [row for row in rows if row.agent == name]
+        costs = [row.cost_usd for row in group if row.cost_usd is not None]
+        mean = (
+            f"mean ${sum(costs) / len(costs):.3f} per trial, ${sum(costs):.2f} in all" if costs else "no cost"
+        )
+        lines.append(f"{name}: {mean}. {len(costs)} of {len(group)} trials report a cost.")
+    return "\n".join(lines)
 
 
 def format_table(rows: list[Row]) -> str:

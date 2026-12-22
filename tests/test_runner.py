@@ -27,6 +27,7 @@ def variants(study, tmp_path):
         (a.name, c.name): build_variant(study, study.scenarios["packages"], a, c, tmp_path / "build")
         for a in study.agents.values()
         for c in study.conditions.values()
+        if study.supports(study.scenarios["packages"], c)
     }
 
 

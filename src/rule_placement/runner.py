@@ -11,11 +11,11 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
-from rule_placement.collect import collect_trial, trial_name
-from rule_placement.config import Study
+from rule_placement.collect import Row, collect_trial, trial_name
+from rule_placement.config import Agent, Study
 from rule_placement.failures import ADVICE, RETRY_KINDS, STOP_KINDS
 from rule_placement.logs import HOOK_LOG_COPY
-from rule_placement.plan import Trial, plan_to_dict, repeat_trials
+from rule_placement.plan import Trial, plan_size, plan_to_dict, repeat_trials
 from rule_placement.variants import HOOK_LOG, Variant, build_all
 
 # The only host variables that reach Harbor. They find programs and Docker, and hold no secret.
@@ -60,6 +60,8 @@ def agent_config(variant: Variant, root: Path) -> dict:
         "extra_allowed_hosts": agent.allowed_hosts,
         "kwargs": kwargs,
     }
+    if agent.reasoning_effort:
+        kwargs["reasoning_effort"] = agent.reasoning_effort
     if agent.name == "codex":
         # Without this, Codex skips the hook and says nothing. It is on in every condition,
         # so the command line is the same.
@@ -127,23 +129,71 @@ def docker_can_limit_network() -> bool:
     return DockerEnvironment._egress_control_kernel_support()
 
 
-def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> bool:
-    """Run all trials in order. Return False if a sign-in or billing problem stopped the run.
+class Spending:
+    """Adds up what the trials of one agent cost, and says when the limit of the run is reached.
+
+    A trial that is still running is not in the sum. So the run can end above the limit by the cost of the
+    trials that run side by side.
+    """
+
+    def __init__(self, agent: Agent) -> None:
+        self.agent = agent
+        self.total = 0.0
+        self.trials = 0
+        self.lock = threading.Lock()
+
+    def reached(self) -> bool:
+        limit = self.agent.max_run_usd
+        return limit is not None and self.total >= limit
+
+    def add(self, row: Row, trial_dir: Path) -> None:
+        """Count one finished trial. Print the mean after every 10."""
+        cost = row.cost_usd
+        if cost is None:
+            # The agent may have ended before it could report its cost. Then assume the most.
+            ran = (trial_dir / "agent/claude-code.txt").is_file()
+            cost = self.agent.max_budget_usd if ran else 0.0
+        with self.lock:
+            self.total += cost
+            self.trials += 1
+            if self.trials % 10 == 0:
+                mean = self.total / self.trials
+                print(
+                    f"\n{self.agent.name}: ${self.total:.2f} for {self.trials} trials, mean ${mean:.3f}\n",
+                    flush=True,
+                )
+
+
+def run_plan(
+    study: Study, seed: int, trials: list[Trial], run_dir: Path, left_out: list[list[str]] | None = None
+) -> bool:
+    """Run all trials in order. Return False if a sign-in, a billing problem or the cost limit cut it short.
 
     A trial that broke because of the setup is repeated once, at the end, as a new trial. An outcome of
-    the agent is never repeated, and neither is a repeat.
+    the agent is never repeated, and neither is a repeat. `left_out` names the scenario and agent pairs that
+    the reach gate took out. It only goes into the plan file.
     """
     api_key = read_api_key(study)
     preflight(study, api_key)
     variants = build_all(study)
     run_dir.mkdir(parents=True)
     plan = plan_to_dict(study, seed, trials)
+    if left_out is not None:
+        plan["left_out"] = left_out
     write_plan(run_dir, plan)
-    stop = threading.Event()
+    stop, held = threading.Event(), threading.Event()
+    limited = {a.name: Spending(a) for a in study.agents.values() if a.max_run_usd is not None}
 
     def one(trial: Trial) -> str:
         """Run one trial and return its failure."""
         if stop.is_set():
+            return "not_started"
+        spending = limited.get(trial.agent)
+        if spending and spending.reached():
+            if not held.is_set():
+                held.set()
+                limit = spending.agent.max_run_usd
+                print(f"\nNo more {trial.agent} trials: this run reached its ${limit:.2f}.\n", flush=True)
             return "not_started"
         variant = variants[trial.scenario, trial.agent, trial.condition]
         name = trial_name(trial.id, run_dir)
@@ -155,6 +205,8 @@ def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> boo
         row = collect_trial(
             asdict(trial), asdict(variant.scenario), asdict(variant.condition), run_dir / name
         )
+        if spending:
+            spending.add(row, run_dir / name)
         cell = f"{trial.scenario} {trial.agent} {trial.condition}"
         again = f" (repeats {trial.repeats})" if trial.repeats else ""
         print(f"{trial.id}  {cell}{again}: {row.failure or 'clean'}", flush=True)
@@ -167,11 +219,13 @@ def run_plan(study: Study, seed: int, trials: list[Trial], run_dir: Path) -> boo
         failures = list(pool.map(one, trials))
         broken = [t for t, failure in zip(trials, failures, strict=True) if failure in RETRY_KINDS]
         if broken and not stop.is_set():
-            again = repeat_trials(broken, len(trials))
+            # In a round they go on after the whole plan, so that none is the id of a planned trial.
+            last = plan_size(study) if study.round else max(int(trial.id[1:]) for trial in trials)
+            again = repeat_trials(broken, last)
             plan["repeated_trials"] = [asdict(trial) for trial in again]
             write_plan(run_dir, plan)
             list(pool.map(one, again))
-    return not stop.is_set()
+    return not (stop.is_set() or held.is_set())
 
 
 def write_plan(run_dir: Path, plan: dict) -> None:

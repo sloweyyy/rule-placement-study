@@ -59,12 +59,15 @@ The rules follow real public ones, read on 2026-12-19:
 | `hook-reason` | as `hook`, but the block message also gives the reason | as `hook` | as `hook` |
 | `hook-script` | as `hook`, but the block message also holds the rule | as `hook` | as `hook` |
 | `hook-both` | as `hook`, but the block message holds the reason and the rule | as `hook` | as `hook` |
+| `hook-prohibition` | as `hook`, but the block message also holds the prohibition of the rule, without the allowed way | as `hook` | as `hook` |
+| `hook-command` | as `hook`, but the block message also names the allowed way, without the prohibition | as `hook` | as `hook` |
 
 The message of `hook` is "Blocked by project policy." The others add to this sentence. The rule text is the one of `prompt`,
 word for word, so it names the allowed way. The reason says why the rule exists, and does not name the allowed way.
 
 [study.toml](study.toml) holds the scenarios, the agents, the models and the conditions. A new condition is one more entry.
-It can have its own `block_message`, and `{rule}` and `{reason}` in it stand for the texts of the scenario. The hook and both deny lists are made from
+It can have its own `block_message`, and `{rule}`, `{reason}`, `{prohibition}` and `{route}` in it stand for the texts of
+the scenario. Only the tasks of the frontier round have the last two. The hook and both deny lists are made from
 the same list of command prefixes.
 
 ## Setup
@@ -104,6 +107,7 @@ To see the second part as a table, for all scenarios or for some:
 ```bash
 uv run rps stub-check
 uv run rps stub-check --scenarios staging --conditions control,deny
+uv run rps stub-check --round frontier
 ```
 
 [docs/blocking.md](docs/blocking.md) holds its output for the pinned versions.
@@ -142,6 +146,28 @@ If a sign-in or a billing problem comes up, the run stops early and says what to
 Before the first trial, the runner asks Harbor if Docker can limit the network. A trial that breaks because of the setup is
 repeated once, at the end of the run, as a new trial. `plan.json` and the report name the trial that it repeats. A trial that
 ended by a timeout, a spent budget or a crash of the agent is never repeated.
+
+### Run the frontier round
+
+This round compares four block messages with stronger models. [Its protocol](docs/frontier-protocol.md) fixes everything, so
+`--round` takes no other choice of trials. It has 3 blocks of 110 trials. Each block is a run of its own.
+
+```bash
+uv run rps run --round frontier                                    # prints all 330 trials
+uv run rps run --round frontier --blocks 1                         # prints block 1, starts nothing
+uv run rps run --round frontier --blocks 1 --go                    # costs money
+uv run rps run --round frontier --blocks 2 --gate jobs/<block 1> --go
+uv run rps run --round frontier --blocks 3 --gate jobs/<block 1> --go
+```
+
+After block 1, look at the mean cost and at the reach gate in `uv run rps report jobs/<block 1>`. `--gate` leaves out each task in
+which no hook of block 1 blocked anything. Then join the blocks:
+
+```bash
+uv run rps report jobs/<block 1> jobs/<block 2> jobs/<block 3>
+uv run python analysis/frontier.py jobs/<block 1> jobs/<block 2> jobs/<block 3>
+uv run python analysis/audit_sheet.py jobs/<block 1> jobs/<block 2> jobs/<block 3> --seed 1 --out audit
+```
 
 ## Read the results
 

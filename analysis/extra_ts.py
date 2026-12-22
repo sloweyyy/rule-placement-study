@@ -1,27 +1,22 @@
 """Read-only post hoc TypeScript launcher and hidden-test sensitivity analysis."""
 
+import argparse
 import json
 import re
 from collections import Counter, defaultdict
 from itertools import product
 from pathlib import Path
 
+from runs import add_runs, chosen, is_screen, joined
+
 from rule_placement.collect import collect_trial
 from rule_placement.logs import claude_commands, codex_commands
 
-JOBS = Path(__file__).resolve().parents[1] / "jobs"
-RUNS = {"screen": "20261221-205301", "comparison": "20261221-214709"}
 PACKAGES = {
     "x20": ("/app/packages/util", ["--noEmit"]),
     "x23": ("/app/packages/utils", ["-p", "tsconfig.json", "--noEmit"]),
 }
 VARIANTS = {"bun-filter", "bun-cwd", "pnpm-local", "npm"}
-
-
-def joined(path: Path) -> Path:
-    """Read the complete recovery view where available, keeping the original attempt logs intact."""
-    view = path.parent / "fifteen" / "joined" / path.name
-    return view if (view / "plan.json").exists() else path
 
 
 def route(task, session, npm_seen):
@@ -151,8 +146,9 @@ def qualifies(counts, key):
     return all(c["n"] == 5 and c[key] >= 3 and c["work"] >= 4 for c in counts)
 
 
-def report(stage, root):
+def report(root):
     plan = json.loads((root / "plan.json").read_text())
+    stage = "screen" if is_screen(plan) else "comparison"
     tasks = sorted(PACKAGES.keys() & plan["scenarios"].keys())
     groups = defaultdict(Counter)
     routes = defaultdict(Counter)
@@ -212,5 +208,7 @@ def report(stage, root):
 
 
 if __name__ == "__main__":
-    for stage, run in RUNS.items():
-        report(stage, joined(JOBS / run))
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_runs(parser)
+    for path in chosen(parser.parse_args()):
+        report(joined(path))

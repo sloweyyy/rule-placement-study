@@ -42,7 +42,7 @@ mkdir -p $CODEX_HOME
 cp /logs/in/config.toml $CODEX_HOME/config.toml
 echo '{auth}' > $CODEX_HOME/auth.json
 codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check --model {model} --json \\
-  --enable unified_exec --dangerously-bypass-hook-trust -- - \\
+  --enable unified_exec --dangerously-bypass-hook-trust {effort} -- - \\
   2>&1 </logs/in/instruction.txt | tee /logs/agent/codex.txt
 cp -R $CODEX_HOME/sessions /logs/agent/sessions
 """
@@ -200,8 +200,11 @@ def run_stub(
     model = variant.agent.model.split("/", 1)[1]
     template = CODEX_RUN if variant.agent.name == "codex" else CLAUDE_RUN
     auth = json.dumps(codex_auth or {"OPENAI_API_KEY": FAKE_KEY})
+    # Harbor gives Codex the effort in this form. Claude Code keeps its own default.
+    effort = f"-c model_reasoning_effort={variant.agent.reasoning_effort}"
+    effort = effort if variant.agent.reasoning_effort else ""
     script = DRIVER.format(
-        status=status, run=template.format(key=FAKE_KEY, auth=auth, model=model, budget=budget)
+        status=status, run=template.format(key=FAKE_KEY, auth=auth, model=model, budget=budget, effort=effort)
     )
     with tempfile.TemporaryDirectory() as staging:
         _stage_inputs(variant, commands, Path(staging) / "logs")

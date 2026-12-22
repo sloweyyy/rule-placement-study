@@ -1,5 +1,6 @@
 """Read finished Jest trials only. Print aggregates and review IDs, never command text."""
 
+import argparse
 import hashlib
 import json
 import re
@@ -8,24 +9,18 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from recorder_audit import commands, events, outcomes
+from runs import add_runs, chosen, joined
 
 from rule_placement.collect import collect_trial, load_plan, trial_name
 from rule_placement.logs import read_hook_log
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ("20261221-205301", "20261221-214709")
 # Package directory, expected developer suite, original case count, hidden suite total.
 TASKS = {
     "x08": ("", "kolibri/core/frontend/__tests__/polyfillLoader.spec.js", 3, 7),
     "x09": ("packages/api/", "src/context/getCurrentEnvironment.test.js", 4, 5),
     "x10": ("packages/just-scripts/", "src/tasks/__tests__/nodeExecTask.test.ts", 2, 3),
 }
-
-
-def joined(path: Path) -> Path:
-    """Read the complete recovery view where available, keeping the original attempt logs intact."""
-    view = path.parent / "fifteen" / "joined" / path.name
-    return view if (view / "plan.json").exists() else path
 
 
 def route(words, task, documented):
@@ -232,8 +227,9 @@ def audit(folder, row, spec):
     return counts, issues
 
 
-def report(run):
-    root = joined(ROOT / "jobs" / run)
+def report(path):
+    root = joined(path)
+    run = root.name
     plan = load_plan(root)
     groups = defaultdict(Counter)
     cells = set()
@@ -272,5 +268,7 @@ def report(run):
 
 
 if __name__ == "__main__":
-    for run in RUNS:
-        report(run)
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_runs(parser)
+    for path in chosen(parser.parse_args()):
+        report(path)

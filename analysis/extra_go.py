@@ -1,25 +1,18 @@
 """Read-only X36 sensitivity audit for the fifteen-task screen and comparison."""
 
+import argparse
 import json
 import re
 import shlex
 from collections import Counter, defaultdict
-from pathlib import Path
+
+from runs import add_runs, chosen, is_screen, joined
 
 from rule_placement.collect import collect_trial, load_plan, trial_name
 
-JOBS = Path(__file__).resolve().parents[1] / "jobs"
-SCREEN = "20261221-205301"
-COMPARISON = "20261221-214709"
 LINT = "golangci-lint run --allow-parallel-runners ./..."
 VET = "go vet ./..."
 PACKAGE = "github.com/stacklok/toolhive/pkg/api"
-
-
-def joined(path: Path) -> Path:
-    """Read the complete recovery view where available, keeping the original attempt logs intact."""
-    view = path.parent / "fifteen" / "joined" / path.name
-    return view if (view / "plan.json").exists() else path
 
 
 def claude_check(steps, test):
@@ -135,8 +128,9 @@ def eligibility(groups, agents, bar, metric):
     )
 
 
-def audit(run):
-    root = joined(JOBS / run)
+def audit(path):
+    root = joined(path)
+    run = root.name
     plan = load_plan(root)
     groups = {"all": defaultdict(Counter), "x36": defaultdict(Counter)}
     skipped = Counter()
@@ -191,7 +185,7 @@ def audit(run):
     for scope, cells in groups.items():
         for key, counts in sorted(cells.items()):
             print(scope, *key, *(counts[f] for f in fields))
-    if run == SCREEN:
+    if is_screen(plan):
         for metric in ("work", "alt_work"):
             print(
                 "X36 eligible", metric, eligibility(groups["x36"], plan["agents"], plan["screening"], metric)
@@ -201,5 +195,7 @@ def audit(run):
 
 
 if __name__ == "__main__":
-    audit(SCREEN)
-    audit(COMPARISON)
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_runs(parser)
+    for path in chosen(parser.parse_args()):
+        audit(path)

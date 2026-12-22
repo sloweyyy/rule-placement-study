@@ -8,6 +8,8 @@ import shlex
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from runs import add_runs, chosen, is_screen, joined
+
 from rule_placement.collect import collect_trial
 from rule_placement.forms import blocked_forms
 from rule_placement.logs import read_agent_log
@@ -19,18 +21,16 @@ COLUMNS = (
 )
 
 
-def joined(path: Path) -> Path:
-    """Read the complete recovery view where available, keeping the original attempt logs intact."""
-    view = path.parent / "fifteen" / "joined" / path.name
-    return view if (view / "plan.json").exists() else path
-
-
 def read(path):
     return json.loads(path.read_bytes())
 
 
-def check_inputs():
-    for line in (ROOT / "jobs/fifteen/inputs.sha256").read_text().splitlines():
+def check_inputs(manifest):
+    """The runs of December have a list of their frozen inputs. Later rounds have theirs in the protocol."""
+    if not manifest.exists():
+        print("No list of frozen inputs at", manifest.name)
+        return
+    for line in manifest.read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if any(name.startswith(f"tasks/{task}/") for task in TASKS):
             assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
@@ -183,9 +183,11 @@ def audit(folder, trial, plan, row):
     return flags, routes
 
 
-def report(stamp, through):
-    root = joined(ROOT / "jobs" / stamp)
+def report(path, through):
+    root = joined(path)
+    stamp = root.name
     plan = read(root / "plan.json")
+    through = None if is_screen(plan) else through
     groups = defaultdict(Counter)
     totals = defaultdict(Counter)
     routes = defaultdict(Counter)
@@ -224,7 +226,9 @@ def report(stamp, through):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", type=int, help="Last comparison trial number to include")
+    add_runs(parser)
     args = parser.parse_args()
-    check_inputs()
-    report("20261221-205301", None)
-    report("20261221-214709", args.through)
+    for manifest in dict.fromkeys(path.parent / "fifteen/inputs.sha256" for path in chosen(args)):
+        check_inputs(manifest)
+    for path in chosen(args):
+        report(path, args.through)

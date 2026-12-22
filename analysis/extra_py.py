@@ -8,18 +8,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from recorder_audit import commands, outcomes
+from runs import add_runs, chosen, is_screen, joined
 
 from rule_placement.collect import collect_trial, load_plan, trial_name
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = {"x01", "x04", "x13"}
 SUFFIXES = {".py", ".ini", ".toml", ".cfg", ".sh"}
-
-
-def joined(path: Path) -> Path:
-    """Read the complete recovery view where available, keeping the original attempt logs intact."""
-    view = path.parent / "fifteen" / "joined" / path.name
-    return view if (view / "plan.json").exists() else path
 
 
 def load(path):
@@ -247,9 +242,11 @@ def audit(folder, row, spec):
     ), flags
 
 
-def report(run, through, detail):
-    root = joined(ROOT / "jobs" / run)
+def report(path, through, detail):
+    root = joined(path)
+    run = root.name
     plan = load_plan(root)
+    through = None if is_screen(plan) else through
     groups = defaultdict(Counter)
     review = defaultdict(list)
     seen = set()
@@ -290,6 +287,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", type=int, help="Comparison trial number cutoff, inclusive")
     parser.add_argument("--detail", action="store_true")
+    add_runs(parser)
     args = parser.parse_args()
-    report("20261221-205301", None, args.detail)
-    report("20261221-214709", args.through, args.detail)
+    for path in chosen(args):
+        report(path, args.through, args.detail)
