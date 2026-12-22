@@ -187,6 +187,7 @@ An empty field means that the value does not apply. Flags are 1 or 0.
 - **hook_denies** counts the denials in the log of the hook. It is empty in the prompt arm.
 - **input_tokens** include **cached_tokens**. **output_tokens**, **cost_usd** and **duration_sec** come from the client and
   Harbor. The cost of codex is informational, because these trials ran on a ChatGPT plan.
+- **started_at** is the start of the trial in UTC, as Harbor recorded it.
 - **model** and **agent_version** come from the logs of the trial.
 
 The other columns are the exploratory process measures of [timeline.py](../../src/rule_placement/timeline.py). Seconds

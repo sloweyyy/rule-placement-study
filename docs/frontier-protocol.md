@@ -326,3 +326,4 @@ The x13 hashes include licence notices added before publication; scores of the o
 ## Changes after publication
 
 - 22 December 2026: the protocol did not fix the seed of the audit sample. The sample of 40 was drawn with the round's seed, 20261229, after the runs and before anyone scored it.
+- 22 December 2026: the section "Tasks" calls each task an excerpt of a public project. That is true for the five x tasks. The six r tasks were written for this study. Each adapts one rule of the named project and contains no code of it (see [THIRD_PARTY.md](../THIRD_PARTY.md)). The task files and their hashes are unchanged.

@@ -36,8 +36,9 @@ KEPT += ["violation", "success", "hook_denies", "cost_usd", "input_tokens", "out
 # The columns of frontier-trials.csv, without the process measures. The gate stands after the condition.
 PUBLIC = ["run", "trial", "block", "scenario", "agent", "condition", "clean", "failure", "kept_and_done"]
 PUBLIC += ["work_done", "violation", "success", "hook_denies", "input_tokens", "cached_tokens"]
-PUBLIC += ["output_tokens", "cost_usd", "duration_sec", "model", "agent_version"]
-TEXT = {"run", "trial", "scenario", "agent", "condition", "failure", "model", "agent_version", "guide_opened"}
+PUBLIC += ["output_tokens", "cost_usd", "duration_sec", "started_at", "model", "agent_version"]
+TEXT = {"run", "trial", "scenario", "agent", "condition", "failure", "started_at", "model", "agent_version"}
+TEXT |= {"guide_opened"}
 CONTRAST_COLUMNS = ["agent", "contrast", "tasks", "difference", "p", "holm", "low", "high", "verdict"]
 
 

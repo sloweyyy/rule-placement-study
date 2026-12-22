@@ -1,6 +1,6 @@
 # Results of the frontier round
 
-22 December 2026 · 11 repository excerpts · 2 clients · 5 arms · 280 trials
+22 December 2026 · 6 synthetic tasks and 5 repository excerpts · 2 clients · 5 arms · 280 trials
 
 This round asked what the message of a blocking hook should say. [Its protocol](frontier-protocol.md) was public before the
 first trial. It named two outcomes that would leave the question open. One of them came: a **ceiling**. After a denial,
@@ -8,6 +8,10 @@ first trial. It named two outcomes that would leave the question open. One of th
 project policy." did so in 45 of 46 trials. None of the six planned contrasts shows a difference.
 
 So this round does not show which part of the message helps. There was almost nothing left to gain.
+
+The six r tasks were written for this study. Each adapts one rule of the project named next to it and holds no code of that
+project. The five x tasks are excerpts of their projects. [THIRD_PARTY.md](../THIRD_PARTY.md) lists both kinds. An earlier
+version of this report called all eleven excerpts.
 
 ## What ran
 
@@ -158,7 +162,7 @@ The limits in the protocol apply. These matter most here:
 - The [earlier rounds](fifteen-results.md) found a large gain from the whole rule. This round used other models at a later
   time. It cannot say which of the two explains the difference. It also reused only some of the tasks.
 - All tasks have a guide that names the allowed command. The result does not carry over to projects without one.
-- The tasks are selected excerpts, and each cell has at most three trials.
+- The tasks are six synthetic tasks and five repository excerpts. All were selected, and each cell has at most three trials.
 - The audit by hand of 40 trials is not part of this report yet. Until then the agreement of the automatic scores with a
   person is unknown.
 
