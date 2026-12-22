@@ -2,9 +2,11 @@
 
 ## Three synthetic waves and two follow-up studies on extracted project code
 
-**Authors:** [PLACEHOLDER: author names and ORCID]
+**Author:** Phuc Truong Le Vinh (ORCID: https://orcid.org/0009-0000-9221-4185)
 
-**Affiliation:** [PLACEHOLDER: affiliation and corresponding author contact]
+**Affiliation:** Independent Researcher, Ho Chi Minh City, Vietnam
+
+**Corresponding author:** Phuc Truong Le Vinh, truonglevinhphuc2006@gmail.com
 
 **Highlights**
 
