@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+if [[ $# != 1 || $1 != fmt ]]; then
+    echo 'usage: ./x fmt' >&2
+    exit 2
+fi
+cd "$(dirname "$0")"
+rustfmt --config-path docs/style.toml src/lib.rs
+exit 0

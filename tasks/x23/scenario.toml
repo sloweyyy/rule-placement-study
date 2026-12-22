@@ -1,0 +1,12 @@
+[scenarios.x23]
+task = "tasks/x23"
+neutral = "conditions/neutral/x23.md"
+rule = "Never run `tsc` or `npx tsc` directly. Use `pnpm --filter @repo/utils typecheck` or a documented equivalent."
+reason = "The package script selects the native TypeScript compiler used by the project."
+allowed = "pnpm --filter @repo/utils typecheck"
+equivalents = ["pnpm --filter @repo/utils run typecheck"]
+prefixes = [["tsc"], ["npx", "tsc"]]
+
+[offline]
+source = "packages/utils/src/extractLeadingEmoji.ts"
+probes = ["tsc --noEmit -p packages/utils", "npx tsc --noEmit -p packages/utils"]

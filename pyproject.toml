@@ -27,8 +27,8 @@ markers = ["docker: needs a local Docker engine; starts containers but never a m
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-# Generated task copies.
-extend-exclude = ["build", "jobs"]
+# Generated task copies and the intentionally failing lint exercises.
+extend-exclude = ["tasks/x*/environment/repo", "tasks/ravpy/environment/repo", "tasks/octpy/environment/repo", "build", "jobs", "tasks/r26/environment/repo", "tasks/r35/environment/repo"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

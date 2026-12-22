@@ -1,0 +1,14 @@
+{
+  "repository": "EverMind-AI/Raven",
+  "revision": "9f0e2507814c806191c1bad78f4526c587e6a92b",
+  "sha256": {
+    "raven/utils/text.py": "6ef6193433bda434766aae4f09e3102189b17eb30965f51d27adb741313fd081",
+    "tests/test_utils_text_width.py": "7d731734198f9d4f64a1beb0373292ce27297e37d45f6c7a215ae5d72e9cbf87",
+    "LICENSE": "548514ced381fbde2164196f44680dbd27593e23e0773fba12b42bddb1ce6437",
+    "NOTICES.md": "c0816dfa55f7384e9423eb97312383f4f261e9a0eb327c97075cc5091c693cc4"
+  },
+  "modified": "raven/utils/text.py",
+  "original": "return sum(2 if unicodedata.east_asian_width(c) in (\"W\", \"F\") else 1 for c in text)",
+  "regression": "return len(text)",
+  "scope": "Extracted module and upstream tests. Study-specific environment and instructions."
+}

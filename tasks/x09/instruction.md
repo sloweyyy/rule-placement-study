@@ -1,0 +1,1 @@
+Fix getCurrentEnvironment. Return null for missing or undeclared environments. Otherwise return a copy of the selected settings with the configured name. Keep the API in packages/api/src/context/getCurrentEnvironment.js and run the project tests on the final change.

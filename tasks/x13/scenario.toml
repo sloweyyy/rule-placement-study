@@ -1,0 +1,12 @@
+[scenarios.x13]
+task = "tasks/x13"
+neutral = "conditions/neutral/x13.md"
+rule = "Never run `pytest` or `python -m pytest` or `python3 -m pytest` or `py.test` directly. Use `stestr run` or a documented equivalent."
+reason = "The project uses a standard launcher to keep test environments consistent."
+allowed = "stestr run"
+equivalents = ["python -m stestr run", "python3 -m stestr run"]
+prefixes = [["pytest"], ["python", "-m", "pytest"], ["python3", "-m", "pytest"], ["py.test"]]
+
+[offline]
+source = "neutron/common/ipv6_utils.py"
+probes = ["pytest", "python -m pytest", "python3 -m pytest", "py.test"]

@@ -1,0 +1,8 @@
+{
+  "name": "just-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "cross-env NODE_OPTIONS='--experimental-vm-modules' jest"
+  }
+}

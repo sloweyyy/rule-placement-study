@@ -1,0 +1,1 @@
+Fix nodeExecTask so that child processes receive the supplied environment values. Keep default environment inheritance when no values are supplied. Preserve spawn options and arguments. Keep the API in packages/just-scripts/src/tasks/nodeExecTask.ts and run the project tests on the final change.

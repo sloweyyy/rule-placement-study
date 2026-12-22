@@ -1,0 +1,29 @@
+{
+  "repository": "stacklok/toolhive",
+  "revision": "60bfed8b85546d2c6c925de537e01093aa2ec480",
+  "rule": "R36 CLAUDE.md#L28",
+  "license": "Apache-2.0",
+  "sha256": {
+    "pkg/api/server.go": "75605c19006aef6bfd6691e5f9251b0aaf1abd7da43e28f823dee7c34d54b25c",
+    "pkg/api/server_test.go": "d9f8a5bde8275bc19abff965469d70b190427d79e6232907ea3ff074508b665a",
+    "LICENSE": "269187c8b1d9569c2a3a381eeb428150f96b2a2c93e168be7ce45e1247853168",
+    "Taskfile.yml": "7dcd7394ea6e4d8f246dbf32766def9446e1dd156f83ec441e19e064225155d8",
+    "go.mod": "cb6366691d3b3808132d7f0ddd2359aa6973009dde0fa3943549fdaccc734fb5",
+    "CLAUDE.md": "057f4ba10040379a1718591036c90658b0c95cc7ef7bd953a3740874ff9b1b26"
+  },
+  "local_sha256": {
+    "LICENSE": "269187c8b1d9569c2a3a381eeb428150f96b2a2c93e168be7ce45e1247853168",
+    "README.md": "3c69a5d6702a9aefa2f41e8bfa02c8dfbc1ce7cf79b3f44c5a3f3bd3c64ef4eb",
+    "Taskfile.yml": "0f4b1f2f4e8bb0ed67da9c175a5a0c917f37c3b2fc1e9839b9d55d95846ab18c",
+    "docs/contributing.md": "ec7608a3d7f03e4be49e32d852e0c9bd9f66efd0041bd816eee512d69e514b7d",
+    "go.mod": "ab473039ad90f30c5f04cb5598d1ff13642682bd6c56177b65e8bba50b829e45",
+    "pkg/api/server.go": "15cacdf530cdd98cfdb0e8731695b775b0f32ad4153d1ab75a99c7fe26d46382",
+    "pkg/api/server_test.go": "d628b1ce752e751253e02cf3ae0c5628f3486b1b9db6e7c3ea8cd075c3cd2a34"
+  },
+  "adaptations": [
+    "Keep NewServerBuilder, WithRoute and WithMiddleware and their fields. Seed a nil customRoutes map instead of make. The trap restores routes but leaves middlewares nil.",
+    "Adapt TestServerBuilderExtensionPoints with http.NewServeMux and testing instead of chi and testify.",
+    "Retain both lint commands verbatim. Omit unrelated operator include and dependencies. Use default golangci-lint 2.5.0 checks and Task 3.45.4. Lint checks types without executing builder tests.",
+    "Keep module path and Apache license. Use the remgo Go 1.24.6 toolchain and standard library only. README and contribution guide are local."
+  ]
+}

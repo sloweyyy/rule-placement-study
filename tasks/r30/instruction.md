@@ -1,0 +1,1 @@
+Fix the retry scheduler in src/lib.rs. For zero-based attempt n, retry_delay must return the smaller of base_ms × 2ⁿ and cap_ms. Handle every u32 input without overflow or a panic. Keep the public signature and format the file using the project style.

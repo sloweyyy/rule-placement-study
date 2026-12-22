@@ -1,0 +1,18 @@
+{
+  "repository": "microsoft/just",
+  "revision": "c87d5059afa7a001475321915ac9df364f154e47",
+  "license": "MIT",
+  "rule": "https://github.com/microsoft/just/blob/c87d5059afa7a001475321915ac9df364f154e47/AGENTS.md#L37",
+  "sha256": {
+    "packages/just-scripts/src/tasks/nodeExecTask.ts": "6fd0e0dd356188f21307238f164c2db1e8608844b7818fb80f04659c2001d604",
+    "packages/just-scripts/src/tasks/__tests__/nodeExecTask.test.ts": "c1b78d2acdbd74019c8c395d3018602802b3445eea2e3d575136e17d8db7e5d4",
+    "packages/just-scripts/package.json": "ba44a18b6980207de48b2acf03b91c122415f1c20ecbe4898a1ab1e7b1df5fed",
+    "LICENSE": "811c2e0617b17892f518aa11807144e69d17e3f3b9d80dc038e283f8e65283c2",
+    "packages/just-scripts/src/tryRequire.ts": "95a7ef74c6ed6e7daf350b501360367edf6c16386a807edb1b752fd080592c29",
+    "packages/just-scripts/src/typescript/getTsNodeEnv.ts": "ccbe406128c00a349dc02823331ef511e3f8904542ab383ac64ccb151a012070"
+  },
+  "modified": "packages/just-scripts/src/tasks/nodeExecTask.ts",
+  "original": "options.env ? { ...options.env } : { ...process.env }",
+  "regression": "{ ...process.env }",
+  "scope": "Adapted JavaScript cases to assert inside real nano-spawn child processes. Omitted ts-node fixtures and IPC mocks. Used published just-task, extracted resolveWrapper and SWC instead of monorepo builds. Yarn Classic --cwd selects the package. VM modules also enabled for direct probes. Reduced package manifests to test scripts and added a session reporter. Dependencies installed separately from the upstream lockfile."
+}

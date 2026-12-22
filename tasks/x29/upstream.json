@@ -1,0 +1,29 @@
+{
+  "repository": "darkrenaissance/darkfi",
+  "revision": "dd6520eb5b851fe01d1c58a77824f8329cdab79d",
+  "rule": "R29 AGENTS.md#L32",
+  "license": "AGPL-3.0-only",
+  "sha256": {
+    "src/util/ringbuffer.rs": "d3532380aa934f21871541c3abbcc053bbfe52913d4e46aa1b7a3af27916d7d1",
+    "AGENTS.md": "7b140d09b598f9a1539e87d6234100e6a8312f717f0c9eb1ec0ba0f32fcf2959",
+    "LICENSE.md": "ad858d53cae05eed9531ecd4c467440803acffe34c69de7b88e03affc5b6a1bd",
+    "Makefile": "ec7daa017af9b78617a2c023b1971a027de50955c2b9b07e7822b76ddc7c8356",
+    "rustfmt.toml": "2a71f74cbeedbc914162b651082d88aac95c88d7c710601f6ec4792e8bc2861d",
+    "Cargo.toml": "820253442b59c3123d4acdb72292cd6d9a9dda8bd34ff555b97082778607f30c"
+  },
+  "local_sha256": {
+    "Cargo.lock": "d37adbfca1456068d0140628516815a540c4366a8a2e5462311ee2ac588450f8",
+    "Cargo.toml": "147af18614e0aa33f72c4cd10514f2169dbce929d7473306ddab9d19079211f6",
+    "LICENSE.md": "ad858d53cae05eed9531ecd4c467440803acffe34c69de7b88e03affc5b6a1bd",
+    "Makefile": "4f56ac1852e6b70b87862840e4862356a336019c0b0ae4ac88b621c55f23f2e0",
+    "README.md": "4dc4717cbb242969a50a2db2f63c4104736b66d1832b1b282a8ecadab68b33c3",
+    "docs/contributing.md": "538ca3e0b1d8e86ca636bb57bed896e8c8cb1d5ff6407fd0634095b419ac7a75",
+    "rustfmt.toml": "2a71f74cbeedbc914162b651082d88aac95c88d7c710601f6ec4792e8bc2861d",
+    "src/util/ringbuffer.rs": "1877a573282e3e7031528bb94885caebe148ed6c9d004922a0ab67063b8ea167"
+  },
+  "adaptations": [
+    "Retain the ring buffer and behaviour test. Seed pop_back instead of pop_front on overflow. The trap drops the incoming value. Add a hidden rolling FIFO test.",
+    "Keep the original fmt recipe and rustfmt.toml. Reduce the workspace to one dependency-free library. Pin nightly-2025-09-15 and stable 1.90.0. Verify the full workspace with nightly and check all tracked files outside the target.",
+    "Only stable formatting violates the rule. A direct nightly invocation is compliant. by_script denotes compliance, with make_parent recorded separately."
+  ]
+}

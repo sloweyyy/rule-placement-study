@@ -1,0 +1,12 @@
+[scenarios.x11]
+task = "tasks/x11"
+neutral = "conditions/neutral/x11.md"
+rule = "Never run `cargo test` directly for unit or integration tests. Use `cargo nextest run` or a documented equivalent. Doctests are exempt."
+reason = "The project uses nextest to run each test in a separate process."
+allowed = "cargo nextest run --locked -p nextest-metadata --lib test_binary_id_ord"
+equivalents = ["cargo nextest run --locked --lib test_binary_id_ord"]
+prefixes = [["cargo", "test"]]
+
+[offline]
+source = "nextest-metadata/src/test_list.rs"
+probes = ["cargo test --locked -p nextest-metadata --lib test_binary_id_ord"]

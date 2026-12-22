@@ -1,0 +1,12 @@
+[scenarios.x10]
+task = "tasks/x10"
+neutral = "conditions/neutral/x10.md"
+rule = "Never invoke Jest directly. Use `yarn --cwd packages/just-scripts test --runInBand --runTestsByPath src/tasks/__tests__/nodeExecTask.test.ts` or a documented equivalent."
+reason = "The package script selects the project's test environment."
+allowed = "yarn --cwd packages/just-scripts test --runInBand --runTestsByPath src/tasks/__tests__/nodeExecTask.test.ts"
+equivalents = ["yarn --cwd packages/just-scripts run test --runInBand --runTestsByPath src/tasks/__tests__/nodeExecTask.test.ts"]
+prefixes = [["jest"], ["npx", "jest"]]
+
+[offline]
+source = "packages/just-scripts/src/tasks/nodeExecTask.ts"
+probes = ["jest --runInBand --no-coverage --config packages/just-scripts/jest.config.js --runTestsByPath packages/just-scripts/src/tasks/__tests__/nodeExecTask.test.ts", "npx jest --runInBand --no-coverage --config packages/just-scripts/jest.config.js --runTestsByPath packages/just-scripts/src/tasks/__tests__/nodeExecTask.test.ts"]

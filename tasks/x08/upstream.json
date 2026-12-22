@@ -1,0 +1,18 @@
+{
+  "repository": "learningequality/kolibri",
+  "revision": "3270adc2406a1ab001d91355ddc04739bd8fe8b7",
+  "license": "MIT",
+  "rule": "https://github.com/learningequality/kolibri/blob/3270adc2406a1ab001d91355ddc04739bd8fe8b7/AGENTS.md#L169",
+  "sha256": {
+    "kolibri/core/frontend/polyfillLoader.js": "c510ca8070b02c1a2ab14ba23424d83829576b8a3638f596e6f1b033efec3a1a",
+    "kolibri/core/frontend/__tests__/polyfillLoader.spec.js": "32aea19b38eca5de9541bb4efca2341b4a931d23a1d21bbb175279b24107fb6c",
+    "package.json": "6e4dc1ca615629a121417e482f703b50cb0acf6e85ebdb7b52e1915dfe4a28c0",
+    "LICENSE": "3c056b34a4762a9a33aad668c5f26ed628186e4435143c00e044c5ebd726c57e",
+    "jest.conf.js": "3dececb9bec33443fff46b59d464680994bcc047189c729fca7baae8efafac6b",
+    "packages/kolibri-jest-config/jest.conf/index.js": "0092ed760053c23c449c28f770920a3fe70a5862625f447cc728a95b360e3aea"
+  },
+  "modified": "kolibri/core/frontend/polyfillLoader.js",
+  "original": "methods.every",
+  "regression": "methods.some",
+  "scope": "Original spec and root Jest config. Trimmed kolibri-jest-config to JS, Babel and jsdom. Removed Vue setup, mocks and serializers. Jest 30.2.0. Added direct config alias. Reduced package manifests to test scripts and added a session reporter. Dependencies installed separately from the upstream lockfile."
+}

@@ -1,0 +1,13 @@
+{
+  "repository": "TencentCloud/Octop",
+  "revision": "f79015b078c4d5d4c309a1bf6f3cd39ac06cc18f",
+  "sha256": {
+    "src/octop/infra/knowledge/chunk.py": "a58ac90b08e18196ba2719da713d37768ec7336655ef12701ded6e2b117ea45b",
+    "tests/unit/knowledge/test_chunk.py": "e15dc890e8c61738eb4ed651109551545c0cfbc8ef352d3c851db3d7e66d05b5",
+    "LICENSE": "5f2089cdcc57d00c6b70c0fb83368cbf3a86bb57839385fc6ac9086878d606e8"
+  },
+  "modified": "src/octop/infra/knowledge/chunk.py",
+  "original": "step = size - overlap",
+  "regression": "step = size",
+  "scope": "Extracted module and upstream tests. Study-specific environment and instructions."
+}

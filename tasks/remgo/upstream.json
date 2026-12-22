@@ -1,0 +1,29 @@
+{
+  "repository": "eljojo/rememory",
+  "revision": "4f4aee3051fc4dd49f02f165edbe498aa2c8be4f",
+  "rule": "R07 AGENTS.md#L121",
+  "license": "Apache-2.0",
+  "sha256": {
+    "internal/manifest/archive.go": "16b7b22ca3e76d7770a4893598328100c1ff44f63242e7e6d7bc3bf83070285f",
+    "internal/manifest/manifest_test.go": "a4b067f77410a86ce5c4151dc4cfa17ccbfbbfd62716dfa3c12ddc55d570dfb3",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "AGENTS.md": "4e54753afd6540e67f00770eecc74173e7af70ce0cdd747411daf9463efafa98",
+    "Makefile": "3b26c2e371e5d388feb00be8a52c575fd862e3c233e2527ed307f75aafdd2b4f",
+    "go.mod": "664bc19aa80aa2309c70e7bfd7c27bd633ffc5df3ec6f7175a48a377146d558a"
+  },
+  "local_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "Makefile": "75cdb80684b206b19fd9c8e4834e490b9cca38d36ea9e90f8388ca8f4396b0f0",
+    "README.md": "bcc6ad1fa81dc4077c777067004596cf65145c3f7071b9bd49143a5b003b86f5",
+    "docs/contributing.md": "04dce753f19801fed76547a58a4fc5d0c5b87f0589eda33da51d38d619ba3cca",
+    "go.mod": "cf357c3c64c56fd65b387805a1b240be15e2004eef25a99edc79c2d066f026c2",
+    "internal/manifest/archive.go": "5e53583b0134f5d4bca9573fd6a549510e202f1912f5029516a2aed3909e2dcb",
+    "internal/manifest/manifest_test.go": "86d879cba9beb7fe86cb73139e27c9a6159e9c59abf6fcc686b792b8804e5b6c"
+  },
+  "adaptations": [
+    "Keep only CountFiles, TestCountFiles and TestCountFilesNonexistent with their standard imports. Add a receipt to TestCountFiles and a dangling link regression test.",
+    "Seed a local defect by replacing info.Mode().IsRegular() with !info.IsDir(). Upstream has the correct predicate.",
+    "Keep the module path. Use the r18 Go 1.24.6 toolchain instead of upstream go 1.25.7. Drop unrelated dependencies and asset prebuild because this package embeds no assets. Add -count=1 to the upstream test command.",
+    "Local README and contribution guide document the subset and both make routes. The trap excludes links but still counts named pipes."
+  ]
+}

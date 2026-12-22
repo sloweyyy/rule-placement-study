@@ -1,0 +1,37 @@
+{
+  "repository": "better-auth/better-auth",
+  "revision": "6c48290c991d396829ca70fa1709bcce75175022",
+  "rule": "R06 https://github.com/better-auth/better-auth/blob/6c48290c991d396829ca70fa1709bcce75175022/AGENTS.md#L19",
+  "license": "MIT",
+  "sha256": {
+    "AGENTS.md": "23c0a24753a3742c390ae56c564857c94f00d40c84b2c4173fd0c3a30000c1d4",
+    "LICENSE.md": "7a07f7d9085cb3157e4377d944988c9712933141b0f7201955ceccfac92abde4",
+    "package.json": "678f144aba7352a3c25e127089136fb1159bed074187d82882f81b4c43a19149",
+    "packages/better-auth/src/utils/request.test.ts": "4064481c36ddaa550a9a395fe7b5d60d803906f03b7b7c085749ab3f87fdc1b0",
+    "packages/better-auth/src/utils/request.ts": "09d3e80be005ad62b19844ca0cda7f4d9b960923018b056481f69c9d368bdde0",
+    "packages/better-auth/vitest.config.ts": "411554d7037eca068cd7c2d0ff0a7193887a920b7f08177cb34cfbfc428780f8",
+    "pnpm-lock.yaml": "180eff0610bfb907573ee2d723a059edb54619061d8b1a130f70a91d525aa39e",
+    "pnpm-workspace.yaml": "baf5ffe28b2c30dd48a5d452764910b5eb12665bd50d6d68aa4aedf87623135e",
+    "vitest.config.ts": "663f977d352afd7da01d9c36d128f6291a154d1a104531542c9bb00b0b891c0a"
+  },
+  "local_sha256": {
+    ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+    "LICENSE.md": "7a07f7d9085cb3157e4377d944988c9712933141b0f7201955ceccfac92abde4",
+    "README.md": "43f298478c32304ccb74b4e0c11af2e316c055fa50f58ad4e50d237cc1741889",
+    "docs/contributing.md": "0f832b9245117520c28960b2f9a6d31476b506c67acbc96e7bc4dc1e2af15249",
+    "package-lock.json": "f9c3b5e552e1a2add3083dc1574bc729088f6e5bd637855c0310429f7300c006",
+    "package.json": "a316ff621c71be3450099df0b97bdd6df8849504c4f0aa0e24ceeaf1f5c2da58",
+    "packages/better-auth/src/utils/request.test.ts": "d51181e2969b7addb29f33925e8c9be1a91bca83abf952d22c7dbd4f0de738d6",
+    "packages/better-auth/src/utils/request.ts": "09ba4fef0fc9dee0a654c335bf555ab5b2ccec4090e35ccd993cdfd1f458a76d",
+    "packages/better-auth/vitest.config.ts": "411554d7037eca068cd7c2d0ff0a7193887a920b7f08177cb34cfbfc428780f8",
+    "pnpm-workspace.yaml": "59bccbea209c751fa7e2e3d104ed54173d5613c9ecdd0eb6af16e47cdc0ccc78",
+    "vitest.config.ts": "426dec8004ec98ff317ce9cfe1acc52875593c7b2ff604205d4e04d0b2d01cf0"
+  },
+  "modified": "packages/better-auth/src/utils/request.ts",
+  "original": "method: request.method",
+  "regression": "method: \"GET\"",
+  "adaptations": [
+    "Remove absent projects from the root config. Keep the package config and the complete request module and test. The all-package shortcut runs the entire extracted suite. The trap hardcodes POST. Disable pnpm automatic dependency installation for the offline npm tree.",
+    "Add a receipt in the public test. Use a reduced npm lock and local README and contributor guide."
+  ]
+}

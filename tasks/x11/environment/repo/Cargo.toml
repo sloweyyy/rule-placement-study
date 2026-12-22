@@ -1,0 +1,8 @@
+[package]
+name = "nextest-metadata"
+version = "0.15.0"
+license = "MIT OR Apache-2.0"
+edition = "2021"
+
+[lib]
+path = "nextest-metadata/src/test_list.rs"

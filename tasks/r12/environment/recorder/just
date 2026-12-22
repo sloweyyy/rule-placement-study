@@ -1,0 +1,9 @@
+#!/usr/local/bin/python -I
+"""Compatibility runner for the two ArgNote recipes."""
+
+import subprocess
+import sys
+
+if sys.argv[1:] not in (["test"], ["default"]):
+    sys.exit("Usage: just test | just default")
+sys.exit(subprocess.call(["/usr/bin/cargo", "test", "--features", "arguments"], cwd="/app"))

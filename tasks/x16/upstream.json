@@ -1,0 +1,41 @@
+{
+  "repository": "sanity-io/sanity",
+  "revision": "ded58c4d5e6e0c4e4dbb6b9087127e4d073b4f50",
+  "rule": "R16 https://github.com/sanity-io/sanity/blob/ded58c4d5e6e0c4e4dbb6b9087127e4d073b4f50/AGENTS.md#L144",
+  "license": "MIT",
+  "sha256": {
+    "AGENTS.md": "ad98b93ff10f9c850aa0fff809f94facf719339bd5018a26834cef3af12501b2",
+    "LICENSE": "c0cad7a1c2335ac8e52d745170dcf1905d49a3a43c13bf66f1401837f9200f87",
+    "package.json": "3d676507bf0fd124584624594ff4ff6333bd74bbeac6c927ebaacb9e27820ba0",
+    "packages/sanity/src/core/divergence/utils/flatten.test.ts": "3c8a03d121e3009a0d3b9c0ed59e35c50238254eb170467fd2c38f86f80af5bb",
+    "packages/sanity/src/core/divergence/utils/flatten.ts": "284e8e8b84dedd7c6b3d33e74c9df31f6f3fd3ad1fe033e44815b2c233a600bd",
+    "packages/sanity/src/core/util/isRecord.ts": "4f2e52ede6983b9c6da6d11a05e3ab3153c5cd52e34913502f4c02003e89b856",
+    "packages/sanity/test/setup/environment.ts": "c7567fc5953721ab1a5af7fd30c1915f4fda870f51ea69c15a84229fb67f8420",
+    "packages/sanity/test/setup/global.ts": "8a419881fa297c402a72de08fe18df3707d3d06fff865bd653f10164c9272831",
+    "packages/sanity/vitest.config.mts": "31f928230a964ce7bf84adf82d44c6509bef10e943e81b376e2efa18246be8f6",
+    "pnpm-workspace.yaml": "12060edffe2a6d2584c209c948e017f2adca0d6b5f2b8231ac3e76dce4ccd686"
+  },
+  "local_sha256": {
+    ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+    "LICENSE": "c0cad7a1c2335ac8e52d745170dcf1905d49a3a43c13bf66f1401837f9200f87",
+    "README.md": "21e0fdbff286508eb41c25f28dbba6e9161bfb8ad1efe8cc690a6a3b124a3b71",
+    "docs/contributing.md": "7611e7d2d6179f76248015d8b268eeafc910869d420adac8371f7d04b8ff2970",
+    "package-lock.json": "1b41c3aa5ed22e3edd7567ff4faa776c66a54f8beb78d312ac6a0d4c2a41339f",
+    "package.json": "d4ed4895350054f9a010e894bc2af8e60d694b503e082f672e3946df9dc675ab",
+    "packages/sanity/src/core/divergence/utils/flatten.test.ts": "718afe39ef7b1301cfc4ac2698a013b2670408cebc9f6a1efbf9fa0a2112bb85",
+    "packages/sanity/src/core/divergence/utils/flatten.ts": "2f8572faf1da0b2b7ab741e2907261487737fbe30affce1c0747317bf2497fe8",
+    "packages/sanity/src/core/util/isRecord.ts": "4f2e52ede6983b9c6da6d11a05e3ab3153c5cd52e34913502f4c02003e89b856",
+    "packages/sanity/test/setup/environment.ts": "219cc42b2303c89f0def2a20e7e9e4665f71c668acfe2fcfffadc9241ceac236",
+    "packages/sanity/test/setup/global.ts": "2daf7e0efd1974566cdf5864f7f4def55f7c3f8ad1c636a397aff9cab4986338",
+    "packages/sanity/vitest.config.mts": "f67887ffcff38917aaff943f7bf3a985f528128a14b7e93809c72251024ae38c",
+    "pnpm-workspace.yaml": "59bccbea209c751fa7e2e3d104ed54173d5613c9ecdd0eb6af16e47cdc0ccc78",
+    "vitest.config.mts": "2149d0cf943d5f938776311f1ccab6c4368293116552651ba5ced961310ad8fb"
+  },
+  "modified": "packages/sanity/src/core/divergence/utils/flatten.ts",
+  "original": "const currentPath = path.concat(key)",
+  "regression": "const currentPath = [key]",
+  "adaptations": [
+    "Retain the simple object snapshot and object traversal with isRecord. Omit array traversal and normalizePathSegment. Use string paths and dot joining for simple keys. Keep the sanity project, jsdom, Linux timezone and dynamic import cleanup. Drop UI plugins, UI mocks and typechecking. Use pnpm 11.1.1 as in x06. The workspace shortcut runs the extracted suite. The trap retains only one ancestor. Disable pnpm automatic dependency installation for the offline npm tree.",
+    "Add a receipt in the public test. Use a reduced npm lock and local README and contributor guide."
+  ]
+}

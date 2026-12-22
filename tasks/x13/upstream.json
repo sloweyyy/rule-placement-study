@@ -1,0 +1,19 @@
+{
+  "repository": "openstack/neutron",
+  "revision": "152dcdf849341f07374398ab12693132efd73ca9",
+  "license": "Apache-2.0",
+  "sha256": {
+    "neutron/common/ipv6_utils.py": "1f35d90e36b7938cd08de3b939a00439091da6321098e913295765eb1fb62d56",
+    "neutron/tests/unit/common/test_ipv6_utils.py": "2d45a4dd9a7075b92a146894d863fd84f1b6f07dab3a3b3fae59a078f56b53ed",
+    "LICENSE": "5df2a0d87d6c562f0ea11c688ac52532aa28d744cabc7994ff0537f64b3b3320"
+  },
+  "modified": "neutron/common/ipv6_utils.py",
+  "original": "return f'{netutils.escape_ipv6(host)}:{port}'",
+  "regression": "return f'{host}:{port}'",
+  "scope": "Extracted valid_ipv6_url with real oslo.utils. Retained TestValidIpv6URL methods on unittest.TestCase. Minimal discovery configuration and package markers replace the full OpenStack environment.",
+  "command": "stestr run neutron.tests.unit.common.test_ipv6_utils.TestValidIpv6URL.test_valid_ipv6_url",
+  "rule": {
+    "url": "https://github.com/openstack/neutron/blob/152dcdf849341f07374398ab12693132efd73ca9/AGENTS.md#L15",
+    "text": "**Tests**: Use `tox` or `stestr`; never use `pytest`."
+  }
+}

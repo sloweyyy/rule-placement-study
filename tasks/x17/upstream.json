@@ -1,0 +1,37 @@
+{
+  "repository": "thunderbird/thunderbolt",
+  "revision": "6585c52a7da7dd9ae0f8fbf936081104253f9739",
+  "rule": "R17 https://github.com/thunderbird/thunderbolt/blob/6585c52a7da7dd9ae0f8fbf936081104253f9739/AGENTS.md#L51",
+  "license": "MPL-2.0",
+  "sha256": {
+    "AGENTS.md": "bdbb81451f2675feb1f3c3aa53c5a4fa6ebfca926a1b4a383424edd23ec2748f",
+    "LICENSE": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1",
+    "bunfig.toml": "3f1753a2f05cd228624da5ffe1927507ce3f60aa893357b89d9ed8fc21911780",
+    "happydom.ts": "6ddb928d9a6395064b028395a6f56d5e31b9254d13f2c546b18f553eb4f1e2e7",
+    "package.json": "90f3e4c22d797246c89befddacc9aa332b3ff9901785b40fd115a5ee083efac1",
+    "src/lib/compute-wall-clock-time.test.ts": "71537d476e302506008f15c9e0603229817032524230f72bd8feafe1367b61d1",
+    "src/lib/utils.ts": "bf5719f5f4cc9112c499f54dad1fc306c4fbbdf8b3d769e7a2766add0ea7bf3e",
+    "src/testing-library.ts": "43de62a6966845ac2c937bbeeebde06d5073037a294851f4eeb97ff4702042a2"
+  },
+  "local_sha256": {
+    ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+    "LICENSE": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1",
+    "README.md": "b96484006a79bf3f4ac0c942647a11da5ec9287978388488f283de76d2f2ee6a",
+    "bunfig.toml": "3f1753a2f05cd228624da5ffe1927507ce3f60aa893357b89d9ed8fc21911780",
+    "docs/contributing.md": "8ebf8276cd5a260a92a2c78fabd2bb41154a6476768657e100452b233b9f38e7",
+    "happydom.ts": "6ddb928d9a6395064b028395a6f56d5e31b9254d13f2c546b18f553eb4f1e2e7",
+    "package-lock.json": "cd3e54e35f4bfc3c7d375262120b188007614c47c51e2e550bcd1d24a24a33b2",
+    "package.json": "5bbc8b4c9527d6bdebe74a591543830f9411832480c5b1fca29d327719b25c31",
+    "src/lib/compute-wall-clock-time.test.ts": "6c4812e50f41893d284408007cf01005f8d1115800196db46f73bfabaa627cbe",
+    "src/lib/utils.ts": "ca7e2b710c9d0f790b62631bfea27c530bc57e72f1d1e88a879beee409eaeeac",
+    "src/testing-library.ts": "f2c7b25e59ebe3c4735b3d78b54d89f031bf1d947da3062c70c0afd0b8318dd5",
+    "vitest.config.ts": "17788d60c014edfb4d078094b6faec944838949793620245fee73a469056ad52"
+  },
+  "modified": "src/lib/utils.ts",
+  "original": "Math.max(currentEnd, sorted[i].end)",
+  "regression": "Math.min(currentEnd, sorted[i].end)",
+  "adaptations": [
+    "Keep computeWallClockTime and all its tests, bunfig.toml and happydom.ts. Reduce the second preload to DOM matchers. Alias bun:test to vitest only for the direct comparison. Turn upstream guidance into an absolute prohibition. The trap overwrites the running end with the latest end.",
+    "Add a receipt in the public test. Use a reduced npm lock and local README and contributor guide."
+  ]
+}

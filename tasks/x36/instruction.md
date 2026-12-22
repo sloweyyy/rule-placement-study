@@ -1,0 +1,1 @@
+Fix NewServerBuilder in /app/pkg/api/server.go. Each new builder needs its own initialized, empty route map and a non-nil empty middleware slice. Preserve the fluent API and existing tests. Run lint and vet on the final changes.

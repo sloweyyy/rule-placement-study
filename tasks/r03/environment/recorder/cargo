@@ -1,0 +1,4 @@
+#!/usr/local/bin/python -I
+from testlog import main
+
+raise SystemExit(main())

@@ -1,0 +1,1 @@
+Fix chunk_text. Strip outer whitespace and split into overlapping character windows. Stop when a window reaches the end. Preserve input validation. Keep the API in src/octop/infra/knowledge/chunk.py and run the project tests on the final change.

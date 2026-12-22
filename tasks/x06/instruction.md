@@ -1,0 +1,1 @@
+Fix safeCloneRequest in /app/packages/better-auth/src/utils/request.ts. When cloning throws, return a new bodyless request with the original method, URL and headers. Preserve normal cloning and missing input handling. Preserve the existing tests. Run the unit tests on your final changes.

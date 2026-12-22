@@ -171,3 +171,27 @@ def test_ignores_other_tools(ask_hook):
         "tool_input": {"file_path": "x", "content": "pytest"},
     }
     assert ask_hook(call) is None
+
+
+@pytest.mark.parametrize(
+    "cmd,blocked",
+    [
+        ("cargo +stable fmt", True),
+        ("cargo '+stable' fmt", True),
+        ("cargo +nightly fmt", False),
+        ("make fmt", False),
+    ],
+)
+def test_cargo_selector(study, tmp_path, cmd, blocked):
+    scenario = study.scenarios["x29"]
+    v = build_variant(study, scenario, study.agents["codex"], study.conditions["hook"], tmp_path)
+    script = v.task_dir / "environment/overlay/opt/policy/pre_tool_use.py"
+    run = subprocess.run(
+        [sys.executable, "-I", str(script)],
+        input=json.dumps(codex_call(cmd)),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert bool(run.stdout) == blocked
+    assert ["cargo", "+", "stable", "fmt"] not in scenario.prefixes

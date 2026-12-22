@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vitest": "5.0.0",
+    "pnpm": "11.1.1"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

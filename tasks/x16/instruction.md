@@ -1,0 +1,1 @@
+Fix flattenObject in /app/packages/sanity/src/core/divergence/utils/flatten.ts. Keep every ancestor in dotted paths and path arrays at any depth. Preserve type metadata and compact mode. Inputs use simple field names and contain no arrays. Preserve the existing tests. Run the unit tests on your final changes.

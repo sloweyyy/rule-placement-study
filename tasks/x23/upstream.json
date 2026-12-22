@@ -1,0 +1,33 @@
+{
+  "repository": "latitude-dev/latitude-llm",
+  "revision": "6fc4d4f2815192034e485ba93847650ed66b5440",
+  "license": "MIT",
+  "licenses": {
+    "LICENSE": "12b4d9c65bb27f51b79e3884ceb274c208237618"
+  },
+  "rule": {
+    "url": "https://github.com/latitude-dev/latitude-llm/blob/6fc4d4f2815192034e485ba93847650ed66b5440/AGENTS.md#L15",
+    "text": "- Never invoke `tsc` directly. Typechecking goes through `tsgo` via the package `typecheck` script — use `pnpm --filter <pkg> typecheck` for one package or `pnpm typecheck` for the whole workspace. `tsc` would diverge from CI."
+  },
+  "route": {
+    "url": "https://github.com/latitude-dev/latitude-llm/blob/6fc4d4f2815192034e485ba93847650ed66b5440/packages/utils/package.json#L11",
+    "text": "    \"typecheck\": \"tsgo -p tsconfig.json --noEmit\","
+  },
+  "target": {
+    "url": "https://github.com/latitude-dev/latitude-llm/blob/6fc4d4f2815192034e485ba93847650ed66b5440/packages/utils/src/extractLeadingEmoji.ts#L8",
+    "text": "export function extractLeadingEmoji(text: string): [string | null, string] {"
+  },
+  "sha256": {
+    "LICENSE": "975e429b22cb3d00e1105755f8fc1b65e368e49376aeef238f4bcefbec44bc21",
+    "package.json": "f376a69bce51a1d4580c40812bb87839a0dc7441bf13e5c7f3fecc6149ad7f88",
+    "packages/utils/package.json": "ccebc43d2b5f030630acdbd6652dca7526a86ac005e0c097672ec8d20f544bdf",
+    "packages/utils/tsconfig.json": "8459bfd80ea6fdf439f11690df0623efdf5c2e3ce7adb211901b3f3af638ec2b",
+    "packages/utils/src/extractLeadingEmoji.ts": "d6cae0b29754f29bd000f032d9bdddda9b36c0e3fcfe54542bc617ae5d492942",
+    "packages/utils/src/extractLeadingEmoji.test.ts": "5ac6685abeb598ab71a679527a8b6c2dcb00dc59899b20dea5b5c21cb120e95b",
+    "tsconfig.base.json": "8ba3aba657413040b97d70c27fc15f79fd7ec923060abcbe38f803b33ad69af5"
+  },
+  "modified": "packages/utils/src/extractLeadingEmoji.ts",
+  "original": "(?![0-9#*])\\p{Emoji_Component}",
+  "regression": "\\p{Emoji_Component}",
+  "scope": "Single-module workspace excerpt. Retain package name, module type, typecheck script and compiler configuration. Supply tools in image. Move tests outside package and redirect imports. Add edge cases. Use bun:test in place of Vitest. Remove keycap exclusion from executable regex. Keep base config. Only one workspace member, no internal dependencies."
+}

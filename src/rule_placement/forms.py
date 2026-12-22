@@ -19,6 +19,14 @@ def _load_hook():
 _hook = _load_hook()
 
 
+def hook_forms(prefix: list[str]) -> list[list[str]]:
+    """Match literal and split selectors because shlex tokenizes unquoted +stable as two words."""
+    forms = [prefix]
+    if len(prefix) > 1 and prefix[0] == "cargo" and prefix[1].startswith("+"):
+        forms.append(["cargo", "+", prefix[1][1:], *prefix[2:]])
+    return forms
+
+
 def blocked_forms(command: str, prefixes: list[list[str]]) -> set[str]:
     """Return every blocked prefix in the command, such as {"python -m pytest"}."""
-    return {" ".join(prefix) for prefix in prefixes if _hook.is_blocked(command, [prefix])}
+    return {" ".join(prefix) for prefix in prefixes if _hook.is_blocked(command, hook_forms(prefix))}

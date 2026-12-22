@@ -1,0 +1,1 @@
+Fix PathLayout.log. The runtime log belongs in the logs directory under the configured root. Preserve directory creation and all other paths. Keep the API in src/octop/infra/utils/paths.py and run the project tests on the final change.

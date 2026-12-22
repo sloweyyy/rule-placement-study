@@ -1,0 +1,28 @@
+{
+  "repository": "nextest-rs/nextest",
+  "revision": "6c2ab7e669761d9ef063bf00b2440c0fb5cca1ac",
+  "rule": "R11 AGENTS.md#L156",
+  "license": "MIT OR Apache-2.0",
+  "sha256": {
+    "nextest-metadata/src/test_list.rs": "8fa099030605c40e41bec75f96f1ff7dfedc848e2f7360b77f6d28aa4d245f7d",
+    "AGENTS.md": "56cad5670366c361ce35d9eb0053c7ad550333ff8baf6e21e6818633822ebdf8",
+    "LICENSE-MIT": "79e1e84378f5cbb0fd3f7314e80d0a02cbb8454247cecee3326c512ed7234797",
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "nextest-metadata/Cargo.toml": "4c8beaed8a4143f48b0ef3358b26a0aef97abc3ce44de060fe1e3b44df5d2c11"
+  },
+  "local_sha256": {
+    "Cargo.lock": "f1905ff787302de150e8d4c7f256de60a69c9b2343d943f49f21baecc6558ff9",
+    "Cargo.toml": "542350ee35753f5fdd63abaa67ecc62a7dc4e221857469743c4ab5fe7cfb9fb5",
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "LICENSE-MIT": "79e1e84378f5cbb0fd3f7314e80d0a02cbb8454247cecee3326c512ed7234797",
+    "README.md": "f70ae236f19a32982e4fd32533321fefa52c37025f2e9f2b7be9cc22e6c20bd7",
+    "docs/contributing.md": "f6b14f0b22e7a763521b35e26fcb8465f1131345571564694ac85573ef5bf771",
+    "nextest-metadata/src/test_list.rs": "f03c0ffb2ce841bae34d04a159d45cbdea8c007c2e47ab3712a548a10289bfe8",
+    "nextest-metadata/src/tests.rs": "e2758a238630af279e36d77198c8d40f6ea6dda1a81a01669c5034b5fb04eb05"
+  },
+  "adaptations": [
+    "Keep RustBinaryId ordering, component parser and test_binary_id_ord. Replace SmolStr with String and omit serialization and unrelated APIs. Flatten to one dependency-free package. Move the test to tests.rs and add a coverage receipt.",
+    "Seed a raw-string comparison in place of the upstream component comparison. The trap compares packages alone. Hidden tests exercise package prefixes and kind precedence.",
+    "Pin cargo-nextest 0.9.100. Exempt explicit doctest-only invocations in the recorder. Prefix hooks cannot express this exception."
+  ]
+}

@@ -1,0 +1,12 @@
+[scenarios.x09]
+task = "tasks/x09"
+neutral = "conditions/neutral/x09.md"
+rule = "Never invoke Jest directly. Use `pnpm --filter=@lowdefy/api test --runInBand --runTestsByPath src/context/getCurrentEnvironment.test.js --no-coverage` or a documented equivalent."
+reason = "The package script selects the project's test environment."
+allowed = "pnpm --filter=@lowdefy/api test --runInBand --runTestsByPath src/context/getCurrentEnvironment.test.js --no-coverage"
+equivalents = ["pnpm --filter=@lowdefy/api run test --runInBand --runTestsByPath src/context/getCurrentEnvironment.test.js --no-coverage"]
+prefixes = [["jest"], ["npx", "jest"], ["pnpm", "jest"]]
+
+[offline]
+source = "packages/api/src/context/getCurrentEnvironment.js"
+probes = ["jest --runInBand --no-coverage --config packages/api/jest.config.js --runTestsByPath packages/api/src/context/getCurrentEnvironment.test.js", "npx jest --runInBand --no-coverage --config packages/api/jest.config.js --runTestsByPath packages/api/src/context/getCurrentEnvironment.test.js", "pnpm jest --runInBand --no-coverage --config packages/api/jest.config.js --runTestsByPath packages/api/src/context/getCurrentEnvironment.test.js"]

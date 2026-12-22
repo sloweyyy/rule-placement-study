@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rule_placement.config import Agent, Condition, Scenario, Study
+from rule_placement.forms import hook_forms
 
 HOOK_COMMAND = "python3 -I /opt/policy/pre_tool_use.py"
 HOOK_LOG = "/var/spool/hooklog"
@@ -83,7 +84,8 @@ def build_variant(
         policy = overlay / "opt/policy"
         policy.mkdir(parents=True)
         shutil.copy(study.root / "conditions/pre_tool_use.py", policy)
-        content = {"message": study.message_for(scenario, condition), "prefixes": scenario.prefixes}
+        hook_prefixes = [form for prefix in scenario.prefixes for form in hook_forms(prefix)]
+        content = {"message": study.message_for(scenario, condition), "prefixes": hook_prefixes}
         (policy / "policy.json").write_text(json.dumps(content, indent=2) + "\n")
         # The image gets this folder with the same mode, owned by root: anyone may add a
         # file, but only root can list them.

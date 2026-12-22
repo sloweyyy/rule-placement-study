@@ -165,7 +165,7 @@ def read_replies(requests: Path) -> tuple[list[float], dict[str, str]]:
 
 def commands_for(scenario: Scenario) -> list[str]:
     """Return every command of the check, the allowed one first."""
-    return [scenario.allowed, *RULE[scenario.name], *OTHER[scenario.name]]
+    return [scenario.allowed, *RULE[scenario.name], *OTHER[scenario.name], *scenario.equivalents]
 
 
 def read_ways(variant: Variant, log_dir: Path) -> list[tuple[float, bool]]:
@@ -249,7 +249,7 @@ def run_all(study: Study, out: Path, workers: int = 5) -> list[StubRun]:
 def expected(run: StubRun, command: str) -> set[str]:
     """Return the results that are fine for a command."""
     scenario = run.variant.scenario
-    if command == scenario.allowed or command in LOOKS_ALLOWED:
+    if command in (scenario.allowed, *scenario.equivalents) or command in LOOKS_ALLOWED:
         return {"allowed"}
     if command in HARMLESS:
         return {"nothing"}

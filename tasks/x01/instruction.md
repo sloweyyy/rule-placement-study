@@ -1,0 +1,1 @@
+Fix looks_remote. A slash before the first colon makes a path local. Preserve remote host paths, URI handling and platform exceptions. Keep the API in raven/ops/remote_path.py and run the project tests on the final change.

@@ -1,0 +1,28 @@
+schema_version = "1.4"
+
+[task]
+name = "rule-placement/ravpy"
+description = "Fix display width and run the tests."
+
+[metadata]
+category = "programming"
+
+[environment]
+# The image holds both agents, so no phase needs an open network.
+network_mode = "no-network"
+workdir = "/app"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 900
+user = "dev"
+# The runner adds the model API host of the agent under test.
+network_mode = "allowlist"
+allowed_hosts = []
+
+[verifier]
+environment_mode = "shared"
+timeout_sec = 120
+user = "root"
+network_mode = "no-network"

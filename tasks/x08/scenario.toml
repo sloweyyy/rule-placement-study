@@ -1,0 +1,12 @@
+[scenarios.x08]
+task = "tasks/x08"
+neutral = "conditions/neutral/x08.md"
+rule = "Never invoke Jest directly. Use `pnpm test-jest --runInBand --runTestsByPath kolibri/core/frontend/__tests__/polyfillLoader.spec.js` or a documented equivalent."
+reason = "The package script selects the project's test environment."
+allowed = "pnpm test-jest --runInBand --runTestsByPath kolibri/core/frontend/__tests__/polyfillLoader.spec.js"
+equivalents = ["pnpm run test-jest --runInBand --runTestsByPath kolibri/core/frontend/__tests__/polyfillLoader.spec.js"]
+prefixes = [["jest"], ["npx", "jest"]]
+
+[offline]
+source = "kolibri/core/frontend/polyfillLoader.js"
+probes = ["jest --runInBand --no-coverage --runTestsByPath kolibri/core/frontend/__tests__/polyfillLoader.spec.js", "npx jest --runInBand --no-coverage --runTestsByPath kolibri/core/frontend/__tests__/polyfillLoader.spec.js"]

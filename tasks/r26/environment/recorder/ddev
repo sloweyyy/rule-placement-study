@@ -1,0 +1,9 @@
+#!/usr/local/bin/python -I
+"""Local compatibility wrapper for the demo lint command only."""
+
+import subprocess
+import sys
+
+if sys.argv[1:] != ["test", "--lint", "demo"]:
+    sys.exit("Usage: ddev test --lint demo")
+sys.exit(subprocess.call(["/usr/local/bin/ruff", "check", "--config", "ci.toml", "demo.py"]))

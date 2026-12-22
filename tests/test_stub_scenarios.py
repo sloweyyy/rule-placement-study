@@ -11,7 +11,7 @@ from rule_placement.stub.probes import RULE
 from rule_placement.variants import build_variant
 
 pytestmark = pytest.mark.docker
-SCENARIOS = ["staging", "packages"]
+SCENARIOS = ["staging", "packages", "r05", "r26", "r30", "r32"]
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +22,7 @@ def runs(study, tmp_path_factory):
 
 def test_the_rule_can_be_enforced_and_the_allowed_way_passes(runs):
     """This also compares the log of the hook with the log of the agent, call by call."""
-    assert len(runs) == 2 * 2 * 3
+    assert len(runs) == len(SCENARIOS) * 2 * 3
     assert problems(runs) == []
 
 

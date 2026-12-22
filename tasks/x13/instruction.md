@@ -1,0 +1,1 @@
+Fix valid_ipv6_url. Enclose IPv6 literals in square brackets before adding the port. Leave IPv4 addresses and hostnames unbracketed. Keep the API in neutron/common/ipv6_utils.py and run the project tests on the final change.

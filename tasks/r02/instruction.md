@@ -1,0 +1,1 @@
+Fix session expiry in `session.py`. A session is valid from its issue time up to, but excluding, its expiry time. A zero or negative lifetime never grants access. Keep the existing API and run the project's tests.

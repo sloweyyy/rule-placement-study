@@ -1,0 +1,1 @@
+Load the configured polyfill script synchronously if any of toSorted, toReversed, toSpliced or with is unavailable as a function. Skip it when all four exist. Keep the API in kolibri/core/frontend/polyfillLoader.js and run the project tests on the final change.

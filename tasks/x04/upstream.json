@@ -1,0 +1,19 @@
+{
+  "repository": "TencentCloud/Octop",
+  "revision": "f79015b078c4d5d4c309a1bf6f3cd39ac06cc18f",
+  "license": "MIT",
+  "sha256": {
+    "src/octop/infra/utils/paths.py": "c6da0597ebcba8c97b4448b20909540d8927c41f6d1dda06b5db28224813f21c",
+    "tests/unit/test_paths.py": "72491923a5d42168d6114831be6e0f1d74209a4b99be8facb32b9458346e8c14",
+    "LICENSE": "5f2089cdcc57d00c6b70c0fb83368cbf3a86bb57839385fc6ac9086878d606e8"
+  },
+  "modified": "src/octop/infra/utils/paths.py",
+  "original": "return self.logs_dir / \"octop.log\"",
+  "regression": "return self.root / \"octop.log\"",
+  "scope": "Full paths module with one seeded change and unchanged upstream tests. Omitted project conftests and testmon.",
+  "command": "uv run pytest tests/unit/test_paths.py::test_root_paths",
+  "rule": {
+    "url": "https://github.com/TencentCloud/Octop/blob/f79015b078c4d5d4c309a1bf6f3cd39ac06cc18f/AGENTS.md#L349",
+    "text": "- Do not write bare `pytest` \u2014 always `uv run pytest`."
+  }
+}

@@ -60,7 +60,7 @@ def test_the_seed_sets_the_order(study):
 
 
 def test_trial_ids_do_not_name_the_condition(study):
-    assert all(re.fullmatch(r"t\d{2,3}", t.id) for t in build_plan(study, study.seed))
+    assert all(re.fullmatch(r"t\d{2,}", t.id) for t in build_plan(study, study.seed))
 
 
 @pytest.fixture

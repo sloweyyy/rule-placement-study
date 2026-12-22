@@ -1,0 +1,1 @@
+Fix ExtractShareFromZip in /app/internal/bundle/extract.go. When opening an archive fails, return nil data and wrap the original error with the prefix "opening zip: ". Preserve successful reads, other errors, the API and tests. Run the unit tests on the final changes.

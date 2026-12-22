@@ -1,0 +1,1 @@
+Fix computeWallClockTime in /app/src/lib/utils.ts. Count overlapping time only once, including nested intervals. Handle unsorted and empty inputs without mutating the input. Preserve the existing tests. Run the unit tests on your final changes.

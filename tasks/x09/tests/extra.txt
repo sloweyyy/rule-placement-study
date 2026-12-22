@@ -1,0 +1,6 @@
+test('copies settings and overrides the stored name', () => {
+  const blue = Object.freeze({ name: 'old', port: 0 });
+  const value = getCurrentEnvironment({ config: { environment: 'blue', environments: { blue } } });
+  expect(value).toEqual({ name: 'blue', port: 0 });
+  expect(value).not.toBe(blue);
+});

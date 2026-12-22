@@ -1,0 +1,30 @@
+{
+  "repository": "eljojo/rememory",
+  "revision": "4f4aee3051fc4dd49f02f165edbe498aa2c8be4f",
+  "rule": "R07 AGENTS.md#L121",
+  "license": "Apache-2.0",
+  "sha256": {
+    "internal/bundle/extract.go": "9e69b7cf2d8eef7f09c87a312c2d42b4d9283d5452be788a20340461e24849f5",
+    "internal/bundle/extract_test.go": "12627765e56adb308e399c24b11d382a6c9f8ff2a3cd9774b2223f5c1863becf",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "Makefile": "3b26c2e371e5d388feb00be8a52c575fd862e3c233e2527ed307f75aafdd2b4f",
+    "go.mod": "664bc19aa80aa2309c70e7bfd7c27bd633ffc5df3ec6f7175a48a377146d558a",
+    "AGENTS.md": "4e54753afd6540e67f00770eecc74173e7af70ce0cdd747411daf9463efafa98"
+  },
+  "local_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "Makefile": "75cdb80684b206b19fd9c8e4834e490b9cca38d36ea9e90f8388ca8f4396b0f0",
+    "README.md": "84e09aee7b1beb4955bf30e64488301175721b1d7a690aecbe7d4b79c98d8a18",
+    "docs/contributing.md": "ef62ff2e62ff55b0a7d50efc61f50aa83e773bfabb7a3623e9abdd37dbc6ddb4",
+    "go.mod": "83a52fd57e5bea14e5247f5682dba2faad09a12027b51cb2f29884e2679de189",
+    "internal/bundle/extract.go": "36709411cef60d4528e9be4730f24bd20acac59e21d97575850d371170ed614f",
+    "internal/bundle/extract_test.go": "4af3fb906f62b0b39fd9bc6765fcbd6e923e24851aa35e1644000ba7095e338c"
+  },
+  "adaptations": [
+    "Keep ExtractShareFromZip through the entry read. Limit names to README.txt and LEEME.txt and return raw bytes instead of parsing core.Share. Omit manifest extraction.",
+    "Seed nil, nil in place of the wrapped zip.OpenReader error. The trap formats with %v and loses the cause.",
+    "Keep TestExtractShareFromZip_NotAZip with os.WriteFile and a coverage receipt. Adapt the successful case to raw bytes and archive/zip.",
+    "Drop asset generation because the excerpt embeds no assets. Add -count=1 to the Makefile recipe.",
+    "Keep module path and Apache license. Use the remgo Go 1.24.6 toolchain and standard library only. README and contribution guide are local."
+  ]
+}

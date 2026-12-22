@@ -1,0 +1,4 @@
+#!/usr/local/bin/python -I
+from lintlog import main
+
+raise SystemExit(main())

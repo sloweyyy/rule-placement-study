@@ -1,0 +1,5 @@
+version = 4
+
+[[package]]
+name = "nextest-metadata"
+version = "0.15.0"

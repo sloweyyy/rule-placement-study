@@ -17,6 +17,7 @@ class Scenario:
     allowed: str
     prefixes: list[list[str]]
     reason: str = ""
+    equivalents: list[str] = field(default_factory=list)
     log_only: list[list[str]] = field(default_factory=list)
 
 

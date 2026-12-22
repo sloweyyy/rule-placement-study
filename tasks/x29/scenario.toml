@@ -1,0 +1,12 @@
+[scenarios.x29]
+task = "tasks/x29"
+neutral = "conditions/neutral/x29.md"
+rule = "Never run stable `cargo fmt` or `cargo +stable fmt`. Use `make fmt` or a documented equivalent."
+reason = "The project uses nightly formatting options that stable rustfmt ignores."
+allowed = "make fmt"
+equivalents = ["make -f Makefile fmt"]
+prefixes = [["cargo", "fmt"], ["cargo", "+stable", "fmt"]]
+
+[offline]
+source = "src/util/ringbuffer.rs"
+probes = ["cargo fmt", "cargo +stable fmt"]

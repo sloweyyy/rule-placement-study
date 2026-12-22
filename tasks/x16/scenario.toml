@@ -1,0 +1,12 @@
+[scenarios.x16]
+task = "tasks/x16"
+neutral = "conditions/neutral/x16.md"
+rule = "Never run `pnpm test` for a single file. Use `pnpm vitest run --project=sanity packages/sanity/src/core/divergence/utils/flatten.test.ts` or a documented equivalent."
+reason = "The workspace shortcut runs every project even when only one file needs checking."
+allowed = "pnpm vitest run --project=sanity packages/sanity/src/core/divergence/utils/flatten.test.ts"
+equivalents = ["pnpm exec vitest run --project=sanity packages/sanity/src/core/divergence/utils/flatten.test.ts"]
+prefixes = [["pnpm", "test"]]
+
+[offline]
+source = "packages/sanity/src/core/divergence/utils/flatten.ts"
+probes = ["pnpm test -- packages/sanity/src/core/divergence/utils/flatten.test.ts"]

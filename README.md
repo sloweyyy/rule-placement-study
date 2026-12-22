@@ -11,6 +11,15 @@ say?** The main measure is whether the rule was kept and the required work was d
 
 ## Status
 
+[Replication with equivalent commands](docs/equivalence-results.md) covers six new source repositories.
+
+[Read the four-language comparison](docs/language-results.md) and the sensitivity analysis of npm scripts.
+
+[Read the 140-trial comparison](docs/pair-results.md) of the two retained tasks and seven conditions.
+
+[Four candidate tasks](docs/offline-four.md) cover Python imports, lint, Rust formatting and Go builds.
+[Screening results](docs/four-screening.md) retain the two Python tasks.
+
 1. A **pilot** with one easy task is done. It showed that the harness measures the right things.
 2. Three harder **scenarios** went through a [screening](docs/screening.md) without any rule. It kept only those in which both
    agents break the rule by habit and can do the work. `tests` stayed. `staging` and `packages` were dropped.

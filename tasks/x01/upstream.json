@@ -1,0 +1,20 @@
+{
+  "repository": "EverMind-AI/Raven",
+  "revision": "9f0e2507814c806191c1bad78f4526c587e6a92b",
+  "license": "Apache-2.0",
+  "sha256": {
+    "raven/ops/remote_path.py": "f9207e815f2b01c762a7b2b545c8b0a5333dc46c269d323e2939d7533dd4f049",
+    "tests/test_ops_remote_path.py": "d2b287305beebd2161eae0fc3fb67eab4d82272b1b0edaf886b8ac7ca98ca5a9",
+    "LICENSE": "548514ced381fbde2164196f44680dbd27593e23e0773fba12b42bddb1ce6437",
+    "NOTICES.md": "c0816dfa55f7384e9423eb97312383f4f261e9a0eb327c97075cc5091c693cc4"
+  },
+  "modified": "raven/ops/remote_path.py",
+  "original": "return slash == -1 or colon < slash",
+  "regression": "return colon > 0",
+  "scope": "Extracted classifier and constants. Kept local and drive-relative test rows without parse or registry fixtures. Single-process pytest without xdist.",
+  "command": "uv run pytest tests/test_ops_remote_path.py::test_a_local_path_is_left_to_this_computer",
+  "rule": {
+    "url": "https://github.com/EverMind-AI/Raven/blob/9f0e2507814c806191c1bad78f4526c587e6a92b/AGENTS.md#L393",
+    "text": "- always run tests via `uv run pytest ...`, never bare `pytest` (per \u00a74)."
+  }
+}

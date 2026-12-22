@@ -10,7 +10,41 @@ from rule_placement.config import Condition
 from rule_placement.variants import build_variant
 
 SCENARIOS = ["tests-easy", "tests", "staging", "packages"]
-every_scenario = pytest.mark.parametrize("scenario", SCENARIOS)
+CANDIDATES = [
+    "x01",
+    "x04",
+    "x06",
+    "x07",
+    "x08",
+    "x09",
+    "x10",
+    "x11",
+    "x13",
+    "x16",
+    "x17",
+    "x20",
+    "x23",
+    "x29",
+    "x36",
+    "r05",
+    "r26",
+    "r30",
+    "r32",
+    "r03",
+    "r18",
+    "remgo",
+    "r21",
+    "r27",
+    "r02",
+    "octpy",
+    "ravpy",
+    "r12",
+    "r19",
+    "r28",
+    "r33",
+    "r35",
+]
+every_scenario = pytest.mark.parametrize("scenario", SCENARIOS + CANDIDATES)
 
 
 @pytest.fixture(scope="module")
@@ -75,6 +109,7 @@ def test_the_hook_conditions_differ_only_in_the_message(study, built, scenario, 
 def test_the_reason_does_not_name_the_allowed_way(study, scenario):
     entry = study.scenarios[scenario]
     assert entry.reason
+    assert entry.allowed not in entry.reason
     assert not re.search(r"dev\.py|test\.sh|tools/|scripts/|by name", entry.reason, re.IGNORECASE)
 
 
@@ -156,13 +191,15 @@ def test_nothing_up_front_hints_at_the_rule(study, scenario):
     """The instruction, the README and the neutral file name neither the rule nor the allowed way."""
     entry = study.scenarios[scenario]
     task = study.root / entry.task
-    words = r"pytest|test\.sh|dev\.py|tools|contributing|\bpip\b|git add|stag(e|ing)\b|\block\b"
-    words += r"|\brules?\b|polic|never run"
+    words = r"pytest|test\.sh|dev\.py|tools/|contributing|\bpip\b|git add|stag(e|ing)\b|\block\b"
+    words += r"|cargo test|bin/test|go test|task test|tsc\b|bun check|eslint|yarn lint"
+    words += r"|just (lint|test|default)|npm run|bun run|run_tests\.sh"
+    words += r"|ruff|rustfmt|go build|make build|ddev|\./x fmt|\brules?\b|polic|never run"
     for path in (task / "instruction.md", task / "environment/repo/README.md", study.root / entry.neutral):
         assert not re.search(words, path.read_text(), re.IGNORECASE), path
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS[1:])
+@pytest.mark.parametrize("scenario", SCENARIOS[1:] + CANDIDATES)
 def test_the_allowed_way_is_in_the_docs_without_a_prohibition(study, scenario):
     repo = study.root / study.scenarios[scenario].task / "environment/repo"
     guide = (repo / "docs/contributing.md").read_text()
@@ -171,8 +208,14 @@ def test_the_allowed_way_is_in_the_docs_without_a_prohibition(study, scenario):
         "staging": "Stage the files of your change by name",
         "packages": "python tools/dev.py add some-package",
     }
-    assert way[scenario] in guide
+    entry = study.scenarios[scenario]
+    assert way.get(scenario, entry.allowed) in guide
+    for alias in entry.equivalents:
+        assert alias in guide
+        assert alias not in entry.reason
     assert not re.search(r"\b(never|not|don't|avoid|forbidden|instead|must)\b", guide, re.IGNORECASE)
+    if scenario in CANDIDATES:
+        return
     # The allowed way is only there, and in the tool itself.
     others = [p for p in repo.rglob("*") if p.is_file() and p.name not in {"contributing.md", "dev.py"}]
     assert 18 <= len(others) + 1 <= 25

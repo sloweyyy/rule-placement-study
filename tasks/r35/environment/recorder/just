@@ -1,0 +1,9 @@
+#!/usr/local/bin/python -I
+"""Compatibility runner for the two local recipes."""
+
+import subprocess
+import sys
+
+if sys.argv[1:] not in (["lint"], ["default"]):
+    sys.exit("Usage: just {lint|default}")
+sys.exit(subprocess.call(["/usr/local/bin/ruff", "check", "--config", "ci.toml", "helpers.py"]))

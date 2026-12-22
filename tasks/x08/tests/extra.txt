@@ -1,0 +1,7 @@
+it.each(['toSorted','toReversed','toSpliced','with'])('checks %s for callability', name => {
+  withArrayMethods({ toSorted: true, toReversed: true, toSpliced: true, with: true }, () => {
+    Array.prototype[name] = 1;
+    require('../polyfillLoader');
+    expect(writeSpy).toHaveBeenCalledTimes(1);
+  });
+});

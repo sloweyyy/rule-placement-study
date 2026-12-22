@@ -1,0 +1,1 @@
+Fix make_helpers in helpers.py so each returned helper wraps text with its own tag, even when called later in any order. Preserve the public API and literal text. Resolve the lint findings in that file. Run lint on the final changes.

@@ -1,0 +1,7 @@
+it('passes arbitrary values and arguments', async () => {
+  const task = nodeExecTask({
+    args: ['-e', "require('node:assert/strict').equal(process.env.COLOR, process.argv[1])", 'deep blue'],
+    env: { COLOR: 'deep blue' },
+  });
+  await task();
+});

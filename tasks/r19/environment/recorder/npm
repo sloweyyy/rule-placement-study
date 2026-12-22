@@ -1,0 +1,4 @@
+#!/bin/bash
+# Keep the original arguments visible in /proc after npm changes its process title.
+node /usr/local/lib/node_modules/npm/bin/npm-cli.js "$@"
+exit $?
