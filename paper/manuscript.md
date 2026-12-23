@@ -177,7 +177,7 @@ The frontier protocol records two changes after publication. It had not fixed th
 
 AI coding agents (Claude Code and Codex) wrote the harness, the tasks, the verifiers, the recorders and the analysis code under the direction of the author. The offline checks ran before screening. They used scripted trials with known outcomes, such as a direct run, an incorrect fix, a stale check and no action. They also ran both clients against canned replies. Separate scripts then recomputed the scores and the tests from the recorded evidence. AI tools wrote these scripts too, so the checks are not independent of the tools.
 
-[PLACEHOLDER: which materials, scores, logs and analyses the author checked personally, and how. Name each tool with its model, version and developer, as the publisher’s policy requires.]
+The author read and edited every line of the manuscript. The tools were Claude Code 2.1.352 and 2.1.355 with `claude-opus-5-5` and `claude-opus-5-6` (Anthropic), and Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI).
 
 **Audit by hand.** The frontier protocol plans an audit of 40 randomly drawn trials. The sheet names no arm, and the texts of the denials are cut out. A person scores each trial before opening the key. The blinding is imperfect, because an agent can repeat a message in its own words. The audit is not finished. It covers the frontier round only. No person has checked a sample of the earlier studies against the raw logs.
 
@@ -472,7 +472,7 @@ The agents could detect the setting. The projects are small, the network is clos
 
 The studies with small models were run and analysed largely by Codex, and Codex CLI is also one of the two clients under test. The tool that wrote tasks, messages and analysis could favor its own client or its own habits. We make no comparison between the clients for this reason, among others. The scores come from process records and hidden checks, not from the judgment of an agent. This reduces the risk and does not remove it.
 
-The frontier round has a similar risk. The AI referee of an earlier draft was `claude-fable-5-2`, which is also one of the two models under test in that round, and its advice shaped the design of the round. [PLACEHOLDER: the author confirms or corrects this sentence.]
+The frontier round has a similar risk. The AI referee of an earlier draft was `claude-fable-5-2`, which is also one of the two models under test in that round, and its advice shaped the design of the round.
 
 AI tools built the pipeline. The author’s audit by hand is a second rating for 40 trials of the frontier round only, and it is not finished (Section 3.7). The studies with small models have no human check of their scores. This remains open.
 
@@ -510,13 +510,13 @@ For projects like these tasks, a sensible first step is to state the rule in the
 
 ## Declarations
 
-**CRediT authorship contribution statement.** [PLACEHOLDER: roles for each author]
+**CRediT authorship contribution statement.** Phuc Truong Le Vinh: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing – original draft, Writing – review & editing, Project administration.
 
-**Declaration of competing interest.** [PLACEHOLDER: statement by the authors]
+**Declaration of competing interest.** The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-**Funding.** [PLACEHOLDER: funding sources, or a statement that there was none]
+**Funding.** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-**Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.** During the preparation of this work, AI tools were used as follows. Codex wrote the first draft of the manuscript. Reviewers based on Claude checked numbers and references. Claude Code revised the manuscript and the analysis of the revision. An AI referee reported on the first revision, and Claude Code then revised the manuscript again. Section 3.7 describes the use of AI tools in the research itself. [PLACEHOLDER: exact model names and versions used for writing and review] [PLACEHOLDER: what the author personally reviewed and edited, and the author’s statement of full responsibility for the content, as the policy requires (Elsevier, 2026)]
+**Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.** During the preparation of this work, AI tools were used as follows. Codex wrote the first draft of the manuscript. Reviewers based on Claude checked numbers and references. Claude Code revised the manuscript and the analysis of the revision. An AI referee reported on the first revision, and Claude Code then revised the manuscript again. Section 3.7 describes the use of AI tools in the research itself. The versions were Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI) for the first draft, and Claude Code 2.1.355 (Anthropic) with `claude-opus-5-5` for the reviewers, `claude-fable-5-2` for the AI referee and `claude-opus-5-6` for the revisions. After using these tools, the author reviewed and edited every line of the manuscript and takes full responsibility for the content of the published article (Elsevier, 2026).
 
 **Data availability.** We share the harness, tasks, verifiers, analysis code, protocols, reports and numeric trial tables at [DOI]. We do not share the raw client logs, because they can contain account and system details. The tables support recomputing the statistics and the counts in this paper. They cannot establish on their own that a command ran. Rebuilding the scores from command evidence requires the private logs. Task excerpts keep the licences of their sources (Appendix B).
 
