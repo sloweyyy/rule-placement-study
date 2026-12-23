@@ -327,3 +327,16 @@ The x13 hashes include licence notices added before publication; scores of the o
 
 - 22 December 2026: the protocol did not fix the seed of the audit sample. The sample of 40 was drawn with the round's seed, 20261229, after the runs and before anyone scored it.
 - 22 December 2026: the section "Tasks" calls each task an excerpt of a public project. That is true for the five x tasks. The six r tasks were written for this study. Each adapts one rule of the named project and contains no code of it (see [THIRD_PARTY.md](../THIRD_PARTY.md)). The task files and their hashes are unchanged.
+- 23 December 2026: the messages of commits `70a0247` and `1965f8e` ended with an automated line that named an AI coding tool as co-author, and a link to the session of that tool. On this day the history from `70a0247` on was rewritten to delete those lines only. Files, authors and dates did not change. The seven commits have new IDs:
+
+  | Old ID | New ID | Subject |
+  |---|---|---|
+  | `70a0247` | `fd1767f` | docs: renew frontier hashes after licence notices |
+  | `1965f8e` | `a793397` | fix: rebuild old trials without licence notices |
+  | `32d31b0` | `af88522` | test: build the frontier variants in a temporary folder |
+  | `12262ab` | `57ba800` | feat: release the results of the frontier round |
+  | `22e0311` | `6e1bb78` | test: record that an interpreter option hides a blocked prefix |
+  | `5d83ad5` | `c1f299f` | docs: correct the origin of the frontier tasks |
+  | `5da012b` | `e82647c` | docs: revise the paper around the frontier round and the referee's points |
+
+  The protocol commit, old `1965f8e` and new `a793397`, still has the tree ID `1a6d837d28012e59f77225f711d46f84a9a458e6`. GitHub's activity log still records the push at 11:35:20 UTC on 22 December 2026 under the old ID `1965f8e`.

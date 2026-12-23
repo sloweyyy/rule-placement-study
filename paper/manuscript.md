@@ -165,7 +165,7 @@ The synthesis across the three waves is exploratory. We average the two client d
 
 ### 3.6. Protocol freeze and deviations
 
-The studies differ in what a reader can verify. Only the frontier round has a public timestamp before its first trial. Its protocol, messages and task hashes were pushed to the public repository at 11:35:20 UTC on 22 December 2026, according to the activity log of GitHub. The first trial started at 11:35:45 UTC, 25 seconds later. The log shows the order. It does not show time for outside comments.
+The studies differ in what a reader can verify. Only the frontier round has a public timestamp before its first trial. Its protocol, messages and task hashes were pushed to the public repository at 11:35:20 UTC on 22 December 2026, according to the activity log of GitHub. The first trial started at 11:35:45 UTC, 25 seconds later. The log shows the order. It does not show time for outside comments. Later, two commits lost AI co-author lines; no file changed; the protocol maps IDs.
 
 The comparisons with small models were planned before each run, not publicly preregistered. We wrote a protocol for each wave and follow-up and recorded SHA-256 hashes of the protocol, tasks and settings in a local file. By the local file times, this happened between 12 seconds and 3 minutes before the first screening trial. For wave 1, a second file covers the comparison protocol, written 54 seconds before the comparison. The hashed protocols are identical to the released ones. They entered the version history only on 22 December 2026, after all runs with small models. The screening bar and the plan of pilot 2 were committed just before their runs. A reader must trust the local record for the other protocols.
 
