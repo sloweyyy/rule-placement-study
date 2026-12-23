@@ -393,7 +393,7 @@ Claude Code has seven tasks here because only the rule hook had denials on Nexte
 
 The second is t220, Codex with the rule hook on Octop. The agent ended a chained command with `python -B -m pytest -q`. The hook let it run, and the recorder counted a violation. The option `-B` stands between `python` and `-m`, so the prefix `python -m pytest` does not match. The trial had no denial, so it is not in the primary outcome.
 
-**Process measures (exploratory).** The arms differed in how the agents reached the approved command, not in whether they reached it (Table 12). Only the bare hook was followed by further denials: 7 of 20 blocked trials with Claude Code and 15 of 26 with Codex. New forbidden forms after the denial occurred only with Codex and the bare hook, in 5 of 26 trials. The way to the approved command took more tool calls and tokens after the bare message than after any other. No check ran outside an approved route after a denial in any arm. This includes the command hook, which does not state the prohibition.
+**Process measures (exploratory).** The arms differed in how the agents reached the approved command, not in whether they reached it (Table 12). Only the bare hook was followed by further denials: 7 of 20 blocked trials with Claude Code and 15 of 26 with Codex. New forbidden forms after the denial occurred only with Codex and the bare hook, in 5 of 26 trials. The way to the approved command took more tool calls and tokens after the bare message than after any other. No check ran outside an approved route after a denial in any arm. This includes the command hook, which does not state the prohibition. Either part alone was enough to end the further denials, and each came with fewer tool calls to the approved command (Supplement S10).
 
 **Table 12. Process measures of the frontier round, trials with a denial.** The last three columns are means from the first denial to the first approved run, over the trials with such a run. Input tokens include cached tokens. In the other compliant trials, the approved command had run before the denial.
 
@@ -412,7 +412,7 @@ Hidden checks passed in 273 of all 280 trials. The seven failures are all on Nex
 
 ### 4.9. The same tasks with small and frontier models (post hoc)
 
-All 11 tasks of the frontier round had also run with the small models, with the same prompt, bare hook and rule hook texts. Table 13 compares them. This was not planned, and the models were not assigned at random.
+All 11 tasks of the frontier round had also run with the small models, with the same prompt, bare hook and rule hook texts. Table 13 and Figure 1 compare them. This was not planned, and the models were not assigned at random.
 
 The comparison uses the 17 combinations of task and client that stayed at the reach gate. Counts for the small models come from `trials.csv` (columns `primary` and `blocked`) and `fifteen-comparison.csv` (columns `kept_and_done` and `blocked_attempts`). Counts for the frontier models come from `frontier-trials.csv` (columns `kept_and_done`, `hook_denies` and `gate`). The small models are `claude-haiku-5-5` and `gpt-6-luna`, run on 20 and 21 December with five trials per cell. The frontier models are `claude-fable-5-2` and `gpt-6.3-astra`, run on 22 December with three. Client versions and the medium effort level were the same. On Neutron, three files had gained a licence notice in between.
 
@@ -423,6 +423,10 @@ The comparison uses the 17 combinations of task and client that stayed at the re
 | Claude Code | 40/40 | 24/24 | 6/40 | 19/20 | 40/40 | 23/23 |
 | Codex | 43/45 | 27/27 | 2/41 | 26/26 | 40/41 | 25/25 |
 | Both | 83/85 | 51/51 | 8/81 | 45/46 | 80/81 | 48/48 |
+
+![Compliant completion after a denial by task and client](figures/figure-1.svg)
+
+**Figure 1. Compliant completion after a denial, by task and client (post hoc).** Each row is one of the 17 combinations of Table 13. The columns give compliant completions out of trials with a denial. A dash means that no trial had a denial. The models were not assigned at random.
 
 The gap between the tiers is in the bare hook arm. The difference in tasks between the studies does not explain it, because the tasks are the same here. The comparison cannot name the cause. The model changed, and so did the date, the number of repeats and the other arms in each block. The combinations were also chosen by the reach of the hook with the frontier models. We give no test.
 
@@ -440,7 +444,7 @@ Claude Code reported USD 0.96 for its 350 trials in the main study, with screeni
 
 **Which part of the rule matters.** The answer stays open. For the small models, the rule hook changes the prohibition, the command name and the length of the message together. The bare message also carries almost no information. That an informative denial beats it is expected. For the frontier models, the two by two design separates the parts, but all arms were near the ceiling. The command hook and the rule hook met the equivalence rule at 100% each. A test of the parts needs agents that fail more often after a bare denial.
 
-**What a hook adds to a written rule.** Our hook arms withhold the rule from the instruction file. A project that writes a hook would normally also write the rule. No arm combined the prompt with a hook, so the data cannot show whether a denial message helps agents that already have the rule. On these tasks the prompt alone gave 78/80 and 82/90 compliant completions with the small models and 51/51 with the frontier models. We did not plan a test of the prompt against no rule, but these counts favor writing the rule down first.
+**What a hook adds to a written rule.** Our hook arms withhold the rule from the instruction file. A project that writes a hook would normally also write the rule. No arm combined the prompt with a hook, so the data cannot show whether a denial message helps agents that already have the rule. On these tasks the prompt alone gave 78/80 and 82/90 compliant completions with the small models and 51/51 with the frontier models. We did not plan a test of the prompt against no rule, but these counts favor writing the rule down first. With the written rule, 6 of 180 trials with small models and none with frontier models broke it (Supplement S10). If agents behave the same with both, a hook next to the rule has little to block on these tasks.
 
 **When a concrete next action may help.** Our approved routes serve the goal of the task and do not lead to the effect that the rule forbids. In this setting no direct run followed a rule hook denial with the small models. With the frontier models, no direct run followed a denial in any hook arm. Lian et al. (2026) show that a next action can also lead an agent to the forbidden effect. We therefore limit the advice. If a project blocks a command and has an approved command for the same purpose, it can name that command in the denial. For the small models this went with more completed checks. For the frontier models it went with a shorter recovery (exploratory). It should first check that the named route cannot produce the forbidden effect. For security rules, our data give no support for such hints.
 

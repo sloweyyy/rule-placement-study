@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 626" width="760" height="626" font-family="system-ui, sans-serif" role="img" aria-labelledby="figure-1">
+<title id="figure-1">Compliant completion after a denial, by task and client</title>
+<rect width="760" height="626" fill="white"/>
+<circle cx="124.0" cy="16" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="135" y="20" text-anchor="start" font-size="12" fill="#182c34" font-weight="normal">Bare hook</text>
+<circle cx="224.0" cy="16" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="235" y="20" text-anchor="start" font-size="12" fill="#182c34" font-weight="normal">Rule hook</text>
+<text x="118" y="50" text-anchor="start" font-size="13" fill="#182c34" font-weight="600">Small models</text>
+<text x="364" y="68" text-anchor="end" font-size="11" fill="#51636a" font-weight="normal">Bare</text>
+<text x="406" y="68" text-anchor="end" font-size="11" fill="#51636a" font-weight="normal">Rule</text>
+<path d="M118 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="118" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">0%</text>
+<path d="M218 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="218" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">50%</text>
+<path d="M318 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="318" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">100%</text>
+<text x="448" y="50" text-anchor="start" font-size="13" fill="#182c34" font-weight="600">Frontier models</text>
+<text x="694" y="68" text-anchor="end" font-size="11" fill="#51636a" font-weight="normal">Bare</text>
+<text x="736" y="68" text-anchor="end" font-size="11" fill="#51636a" font-weight="normal">Rule</text>
+<path d="M448 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="448" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">0%</text>
+<path d="M548 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="548" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">50%</text>
+<path d="M648 78V578" stroke="#d4e1e1" stroke-width="1"/>
+<text x="648" y="593" text-anchor="middle" font-size="11" fill="#51636a" font-weight="normal">100%</text>
+<text x="118" y="614" text-anchor="start" font-size="12" fill="#51636a" font-weight="normal">Compliant completion among trials with a denial</text>
+<text x="12" y="90" text-anchor="start" font-size="12" fill="#182c34" font-weight="600">Claude Code</text>
+<text x="104" y="115" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R05</text>
+<path d="M118 124H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="106" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="115" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="116" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="115" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 124H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="106" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="115" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<circle cx="648.0" cy="116" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="115" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="141" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R12</text>
+<path d="M118 150H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="278.0" cy="132" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="141" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">4/5</text>
+<circle cx="318.0" cy="142" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="141" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 150H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="132" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="141" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="142" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="141" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="167" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R18</text>
+<path d="M118 176H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="158" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="167" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="168" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="167" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 176H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="158" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="167" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="168" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="167" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="193" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R26</text>
+<path d="M118 202H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="158.0" cy="184" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="193" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">1/5</text>
+<circle cx="318.0" cy="194" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="193" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 202H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="184" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="193" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="194" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="193" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="219" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R35</text>
+<path d="M118 228H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="158.0" cy="210" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="219" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">1/5</text>
+<circle cx="318.0" cy="220" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="219" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 228H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="581.3" cy="210" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="219" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/3</text>
+<circle cx="648.0" cy="220" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="219" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="245" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Octop</text>
+<path d="M118 254H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="236" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="245" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="246" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="245" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 254H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="236" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="245" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="246" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="245" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="271" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Nextest</text>
+<path d="M118 280H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="262" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="271" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="272" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="271" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 280H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<text x="694" y="271" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">–</text>
+<circle cx="648.0" cy="272" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="271" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<text x="104" y="297" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Neutron</text>
+<path d="M118 306H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="288" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="297" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="298" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="297" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 306H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="288" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="297" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="298" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="297" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="12" y="332" text-anchor="start" font-size="12" fill="#182c34" font-weight="600">Codex</text>
+<text x="104" y="357" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R03</text>
+<path d="M118 366H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="348" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="357" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="358" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="357" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 366H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="348" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="357" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="358" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="357" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="383" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R12</text>
+<path d="M118 392H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="374" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="383" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="384" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="383" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 392H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="374" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="383" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="384" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="383" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="409" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R18</text>
+<path d="M118 418H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="400" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="409" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="410" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="409" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 418H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="400" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="409" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="410" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="409" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="435" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R26</text>
+<path d="M118 444H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="426" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="435" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/2</text>
+<circle cx="318.0" cy="436" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="435" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<path d="M448 444H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="426" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="435" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="436" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="435" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="461" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">R35</text>
+<path d="M118 470H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="452" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="461" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="278.0" cy="462" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="461" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">4/5</text>
+<path d="M448 470H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="452" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="461" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="462" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="461" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="487" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Raven</text>
+<path d="M118 496H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="218.0" cy="478" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="487" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/4</text>
+<circle cx="318.0" cy="488" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="487" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 496H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="478" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="487" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<circle cx="648.0" cy="488" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="487" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<text x="104" y="513" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Octop</text>
+<path d="M118 522H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="504" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="513" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="514" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="513" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 522H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="504" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="513" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="514" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="513" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">2/2</text>
+<text x="104" y="539" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Nextest</text>
+<path d="M118 548H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="530" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="539" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="540" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="539" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">5/5</text>
+<path d="M448 548H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="530" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="539" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="540" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="539" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<text x="104" y="565" text-anchor="end" font-size="12" fill="#182c34" font-weight="normal">Neutron</text>
+<path d="M118 574H410" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="118.0" cy="556" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="364" y="565" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">0/5</text>
+<circle cx="318.0" cy="566" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="406" y="565" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">4/4</text>
+<path d="M448 574H740" stroke="#d4e1e1" stroke-width="0.6"/>
+<circle cx="648.0" cy="556" r="4.5" fill="white" stroke="#006458" stroke-width="1.8"/>
+<text x="694" y="565" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+<circle cx="648.0" cy="566" r="4.5" fill="#006458" stroke="#006458" stroke-width="1.8"/>
+<text x="736" y="565" text-anchor="end" font-size="11" fill="#182c34" font-weight="normal">3/3</text>
+</svg>

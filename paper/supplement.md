@@ -2,7 +2,7 @@
 
 **Does the denial message matter? Coding agents after a blocked command, from small to frontier models**
 
-This supplement holds details of the studies with small models (S1 to S5, S7 and S8), the texts of the messages (S6) and a list of the project reports (S9). Terms, arms and study names are those of the paper. All analyses here are exploratory or post hoc, except the planned tests repeated in S5.
+This supplement holds details of the studies with small models (S1 to S5, S7 and S8), the texts of the messages (S6), a list of the project reports (S9) and further post hoc analyses (S10). Terms, arms and study names are those of the paper. All analyses here are exploratory or post hoc, except the planned tests repeated in S5.
 
 ## S1. Exploratory synthesis and results by task
 
@@ -210,3 +210,26 @@ Claude Code reported a total of USD 0.95517 for its 350 trials in the main study
 | Threats to validity in detail | `docs/threats.md`, `docs/blocking.md` |
 | Cross-wave synthesis | `docs/synthesis.md` |
 | Frontier round: protocol, results | `docs/frontier-protocol.md`, `docs/frontier-results.md` |
+
+## S10. Further post hoc analyses
+
+These analyses use the released tables only. `uv run python analysis/open_points.py` prints them. We designed them after seeing the results. None of the probabilities is adjusted.
+
+**The two parts of the rule and the effort of recovery.** Table S10 uses the trials of the frontier round with a denial. It takes the mean of each arm within a task and averages the differences over tasks. Further denials followed the bare hook in 22 of 46 trials and the other three hooks in 0 of 137. Either part alone was therefore enough. Tool calls are counted only in trials with an approved run after the denial, so the arms compared there can differ in more than the message. These figures concern effort. They do not show which part raises compliant completion, and they say nothing about the small models.
+
+**Table S10. Effort after a denial in the frontier round, by part of the rule.** Differences are first arm minus second, as means over tasks. A negative number means less effort in the first arm.
+
+| Client | Contrast | Tasks | Further denials | Sign-flip p | Tool calls to the approved command | Sign-flip p |
+|---|---|---:|---:|---:|---:|---:|
+| Claude Code | Command hook minus bare hook | 7 | −0.48 | 0.0625 | −1.62 | 0.0156 |
+| Claude Code | Prohibition hook minus bare hook | 7 | −0.48 | 0.0625 | −1.83 | 0.0625 |
+| Claude Code | Rule hook minus command hook | 7 | 0.00 | 1.0000 | −0.81 | 0.2188 |
+| Claude Code | Rule hook minus prohibition hook | 7 | 0.00 | 1.0000 | −0.60 | 0.1250 |
+| Codex | Command hook minus bare hook | 9 | −0.78 | 0.0312 | −2.31 | 0.0078 |
+| Codex | Prohibition hook minus bare hook | 9 | −0.78 | 0.0312 | −1.70 | 0.0273 |
+| Codex | Rule hook minus command hook | 9 | 0.00 | 1.0000 | −0.39 | 0.0391 |
+| Codex | Rule hook minus prohibition hook | 9 | 0.00 | 1.0000 | −1.00 | 0.0156 |
+
+**Room for a hook next to a written rule.** No arm had both. The prompt arm shows how often a hook could have acted. With the written rule and no hook, a violation occurred in 1 of 80 trials of the main study, 0 of 10 of the first follow-up, 5 of 90 of the second and 0 of 56 of the frontier round, counting the cells that the reach gate later removed. All five in the second follow-up came from Claude Code on better-auth. There the hook fired in none of the 20 hook trials of this client. If agents behave the same with both, a combined arm on these tasks would meet almost no denials. It could not compare messages. Tasks on which agents break a written rule would be needed.
+
+**Two released tables.** `trials.csv` and `denial-order.csv` share 400 hook and native denial trials of the main study. They agree on every one for violation, denial, and approved and direct runs after a denial. Different scripts wrote them, but both use the same code to read the client logs, and AI tools wrote all of it. The agreement shows that the release is consistent. It is no human check of the scores.

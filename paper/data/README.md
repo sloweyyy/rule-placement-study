@@ -213,3 +213,15 @@ exact sign-flip test and **holm** its value after Holm's method over all six. **
 for hook-script minus hook-command, the one contrast with a planned 90% interval.
 
 `--export` writes the three files and needs the three run folders.
+
+## Scripts for the figure and Supplement S10
+
+Both scripts read the released tables only and need no run folders.
+
+```sh
+uv run python analysis/open_points.py
+uv run python analysis/figure.py
+```
+
+The first prints the numbers of Supplement S10. The second writes `paper/figures/figure-1.svg` from trials.csv,
+fifteen-comparison.csv and frontier-trials.csv.

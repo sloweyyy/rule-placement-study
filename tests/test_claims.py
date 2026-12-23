@@ -80,7 +80,9 @@ def test_missing_or_changed_trace_stays_unresolved(tmp_path):
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
+import figure  # noqa: E402
 import frontier  # noqa: E402
+import open_points  # noqa: E402
 import revision  # noqa: E402
 
 sys.path.pop(0)
@@ -210,7 +212,7 @@ def test_cross_references_lead_somewhere():
     sections = set(re.findall(r"^#+ (\d+(?:\.\d+)?)\. ", TEXT, re.M))
     assert set(re.findall(r"Sections? (\d+(?:\.\d+)?)", TEXT + SUPPLEMENT)) <= sections
     parts = set(re.findall(r"^## (S\d+)\. ", SUPPLEMENT, re.M))
-    assert parts == {f"S{n}" for n in range(1, 10)}
+    assert parts == {f"S{n}" for n in range(1, 11)}
     assert set(re.findall(r"Supplement (S\d+)", TEXT + SUPPLEMENT)) == parts
     appendices = set(re.findall(r"^## Appendix ([A-Z])\. ", TEXT, re.M))
     assert set(re.findall(r"Appendix ([A-Z])", TEXT + SUPPLEMENT)) == appendices
@@ -615,3 +617,78 @@ def test_supplement_order_of_runs():
     assert counts(["1", "2", "3"], "direct_before") == [3, 5, 4, 4]
     assert "10 bare hook, 9 reason hook, 10 rule hook and 10 full hook trials had a denial" in SUPPLEMENT
     assert "in 3 bare hook, 5 reason hook, 4 rule hook and 4 full hook trials" in SUPPLEMENT
+
+
+def test_figure_matches_its_script():
+    assert figure.TARGET.read_text(encoding="utf-8") == figure.draw(figure.cells())
+    numbers = re.findall(r"^\*\*Figure (\d+)\. ", TEXT, re.M)
+    assert numbers == ["1"] == re.findall(r"\]\(figures/figure-(\d+)\.svg\)", TEXT)
+    assert "Table 13 and Figure 1 compare them" in TEXT
+
+
+def test_figure_adds_up_to_the_same_task_table():
+    found = figure.cells()
+    assert len(found) == 17
+    lines = {line[0]: line[3:] for line in table(13)}
+    for client, shown in lines.items():
+        agent = CLIENTS.get(client)
+        rows = [counts for (name, _), counts in found.items() if agent in (None, name)]
+        assert shown == [
+            "/".join(str(sum(counts[panel, arm][i] for counts in rows)) for i in (0, 1))
+            for arm in ("hook", "hook-script")
+            for panel in ("small", "frontier")
+        ]
+
+
+def test_the_rendered_page_holds_the_figure():
+    spec = spec_from_file_location("render", ROOT / "paper/render.py")
+    render = module_from_spec(spec)
+    spec.loader.exec_module(render)
+    page = render.inline_figures(render.MarkdownIt("commonmark", {"html": False}).render(TEXT))
+    assert page.count("<svg ") == 1 and "<img" not in page
+
+
+def test_supplement_effort_by_part():
+    found, lines = open_points.effort(), table("S10")
+    names = {name.lower(): arm for name, arm in ARMS.items()}
+    assert len(lines) == 8
+    for client, contrast, tasks, denials, denials_p, calls, calls_p in lines:
+        left, right = (names[part.lower()] for part in contrast.split(" minus "))
+        for measure, shown, p in [
+            ("further_denials", denials, denials_p),
+            ("calls_to_approved", calls, calls_p),
+        ]:
+            values = found[CLIENTS[client], left, right, measure]
+            assert int(tasks) == len(values)
+            assert number(shown) == pytest.approx(float(mean(values)), abs=0.0051)
+            assert float(p) == pytest.approx(float(frontier.sign_flip(values)), abs=6e-5)
+            # "Either part alone": each part lowers both measures against the bare hook.
+            assert right != "hook" or mean(values) < 0
+
+
+def test_further_denials_by_message(raw):
+    rows = [r for r in raw if r["gate"] == "kept" and int(r["hook_denies"] or 0)]
+    bare = [int(r["further_denials"]) > 0 for r in rows if r["condition"] == "hook"]
+    other = [int(r["further_denials"]) > 0 for r in rows if r["condition"] != "hook"]
+    shown = f"the bare hook in {sum(bare)} of {len(bare)} trials and the other three hooks in"
+    assert f"{shown} {sum(other)} of {len(other)}." in SUPPLEMENT
+
+
+def test_room_for_a_hook_next_to_the_rule():
+    found = open_points.written_rule()
+    assert found == {"main": (1, 80), "second": (5, 90), "first": (0, 10), "frontier": (0, 56)}
+    assert "1 of 80 trials of the main study, 0 of 10 of the first follow-up, 5 of 90 of" in SUPPLEMENT
+    assert "0 of 56 of the frontier round" in SUPPLEMENT
+    small = [sum(found[study][i] for study in ("main", "first", "second")) for i in (0, 1)]
+    assert "{} of {} trials with small models and none with frontier".format(*small) in TEXT
+    trials = [r for r in open_points.small_trials() if r["study"] == "second"]
+    broken = {(r["task"], r["client"]) for r in trials if r["condition"] == "prompt" and r["violation"]}
+    assert broken == {("x06", "claude-code")}
+    hooks = [r["denials"] for r in trials if (r["task"], r["client"]) in broken and r["condition"] in HOOKS]
+    assert len(hooks) == 20 and not any(hooks)
+
+
+def test_two_released_tables_agree():
+    shared, different = open_points.agreement()
+    assert (shared, different) == (400, 0)
+    assert f"share {shared} hook and native denial trials of the main study" in SUPPLEMENT
