@@ -113,6 +113,20 @@ uv run rps stub-check --round frontier
 
 [docs/blocking.md](docs/blocking.md) holds its output for the pinned versions.
 
+## Build the PDF
+
+`paper/build_pdf.py` makes an Elsevier (elsarticle) PDF from `paper/manuscript.md`.
+
+```bash
+brew install pandoc tectonic
+uv run python paper/build_pdf.py
+```
+
+It writes `manuscript.tex`, `figure-1.tex` and `manuscript.pdf` to `build/latex/`. The highlights go to `build/highlights.txt`,
+and the source for arXiv to `build/arxiv-source.tar.gz`. It prints the page count. The first run downloads LaTeX packages.
+
+`uv run pytest -m latex` builds the PDF and checks that it has fewer than 36 pages. The normal test run leaves it out.
+
 ## Run trials
 
 1. Copy `.env.example` to `.env` and put in your `ANTHROPIC_API_KEY`.

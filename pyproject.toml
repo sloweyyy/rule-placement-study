@@ -21,8 +21,11 @@ packages = ["src/rule_placement"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not docker'"
-markers = ["docker: needs a local Docker engine; starts containers but never a model run"]
+addopts = "-m 'not docker and not latex'"
+markers = [
+    "docker: needs a local Docker engine; starts containers but never a model run",
+    "latex: builds the PDF of the paper; needs pandoc and tectonic",
+]
 
 [tool.ruff]
 line-length = 110

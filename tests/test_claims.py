@@ -441,7 +441,8 @@ def test_messages_of_the_appendix():
 def test_the_open_items_stay_marked():
     assert TEXT.count("PLACEHOLDER") == 1
     assert TEXT.count("[PLACEHOLDER: agreement between the author’s hand audit") == 1
-    assert "[DOI]" in TEXT
+    assert "[DOI]" not in TEXT
+    assert "10.5281/zenodo.25614859" in TEXT
 
 
 def test_the_frontier_round_started_after_its_protocol(raw):

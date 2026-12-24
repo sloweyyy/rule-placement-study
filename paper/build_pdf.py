@@ -1,0 +1,181 @@
+"""Build the paper as an Elsevier (elsarticle) PDF from paper/manuscript.md. Needs pandoc and tectonic.
+
+Usage: uv run python paper/build_pdf.py
+
+Writes build/latex/manuscript.tex, figure-1.tex and manuscript.pdf, build/highlights.txt and
+build/arxiv-source.tar.gz, and prints the page count. The first run downloads LaTeX packages.
+
+If the SVG of the figure ever gets a shape that tikz() does not know, headless Chrome can print it to a PDF
+for \\includegraphics instead.
+"""
+
+import gzip
+import io
+import re
+import subprocess
+import tarfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BUILD = HERE.parent / "build"
+LIMIT = 36
+SVG = "{http://www.w3.org/2000/svg}"
+SPECIAL = {
+    "\\": r"\textbackslash{}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+    **{sign: "\\" + sign for sign in "{}$&#%_"},
+}
+
+
+def escape(text):
+    return "".join(SPECIAL.get(sign, sign) for sign in text)
+
+
+def split(text):
+    """Return the front matter as a dict of plain text, and the Markdown from the first section on."""
+    head, body = text.split("\n## ", 1)
+    head, abstract = head.split("### Abstract")
+    field = dict(re.findall(r"^\*\*([\w ]+):\*\* (.+)$", head, re.M))
+    author, orcid = re.fullmatch(r"(.+) \(ORCID: (\S+)\)", field["Author"]).groups()
+    name, email = field["Corresponding author"].rsplit(", ", 1)
+    if name != author:
+        raise ValueError("The corresponding author is not the author")
+    organization, city, country = field["Affiliation"].split(", ")
+    front = {
+        "title": head.splitlines()[0].removeprefix("# "),
+        "author": author,
+        "orcid": orcid,
+        "email": email,
+        "organization": organization,
+        "city": city,
+        "country": country,
+        "highlights": re.findall(r"^- (.+)$", head, re.M),
+        "keywords": field["Keywords"].split("; "),
+        "abstract": re.split(r"\n\s*\n", abstract.strip()),
+    }
+    return front, "## " + body
+
+
+def variables(front):
+    """Return the front matter as LaTeX for the template. The highlights are a file of their own."""
+    out = {key: escape(value) for key, value in front.items() if isinstance(value, str)}
+    out["keywords"] = " \\sep ".join(map(escape, front["keywords"]))
+    out["abstract"] = "\n\n".join(map(escape, front["abstract"]))
+    return out
+
+
+def tikz(svg, width=390):
+    """Return the SVG of analysis/figure.py as TikZ, `width` points wide."""
+    root = ET.fromstring(svg)
+    unit = width / float(root.get("viewBox").split()[2])
+    colors, lines = {}, []
+
+    def color(value):
+        value = {"white": "#ffffff"}.get(value, value)
+        return colors.setdefault(value, f"figure{value[1:]}")
+
+    for shape in root:
+        kind, get = shape.tag.removeprefix(SVG), shape.get
+        if kind == "circle":
+            style = f"draw={color(get('stroke'))},fill={color(get('fill'))}"
+            style += f",line width={float(get('stroke-width')) * unit:.2f}pt"
+            radius = float(get("r")) * unit
+            lines.append(rf"\path[{style}] ({get('cx')},{get('cy')}) circle[radius={radius:.2f}pt];")
+        elif kind == "path":
+            x, y, way, end = re.fullmatch(r"M([\d.]+) ([\d.]+)([HV])([\d.]+)", get("d")).groups()
+            target = f"({end},{y})" if way == "H" else f"({x},{end})"
+            style = f"{color(get('stroke'))},line width={float(get('stroke-width')) * unit:.2f}pt"
+            lines.append(rf"\draw[{style}] ({x},{y}) -- {target};")
+        elif kind == "text":
+            anchor = {"start": "base west", "middle": "base", "end": "base east"}[get("text-anchor")]
+            # The letters are a little larger than in the SVG, so that they stay readable in print.
+            size = float(get("font-size")) * 0.57
+            font = rf"\fontsize{{{size:.1f}}}{{{size * 1.2:.1f}}}\selectfont"
+            font += r"\bfseries" if get("font-weight") == "600" else ""
+            style = f"anchor={anchor},inner sep=0pt,text={color(get('fill'))},font={{{font}}}"
+            lines.append(rf"\node[{style}] at ({get('x')},{get('y')}) {{{escape(shape.text)}}};")
+        elif kind not in ("title", "rect"):
+            raise ValueError(f"The figure has an unknown shape: {kind}")
+    return "\n".join(
+        [
+            "% Made from paper/figures/figure-1.svg by paper/build_pdf.py.",
+            *(rf"\definecolor{{{name}}}{{HTML}}{{{value[1:].upper()}}}" for value, name in colors.items()),
+            rf"\begin{{tikzpicture}}[x={unit:.4f}pt,y=-{unit:.4f}pt]",
+            *lines,
+            r"\end{tikzpicture}",
+            "",
+        ]
+    )
+
+
+def write_sources(build=BUILD):
+    """Write the highlights, the figure, the .tex file and the archive for arXiv. Needs pandoc."""
+    folder = build / "latex"
+    folder.mkdir(parents=True, exist_ok=True)
+    front, body = split((HERE / "manuscript.md").read_text(encoding="utf-8"))
+    (build / "highlights.txt").write_text("\n".join(front["highlights"]) + "\n", encoding="utf-8")
+    svg = (HERE / "figures/figure-1.svg").read_text(encoding="utf-8")
+    (folder / "figure-1.tex").write_text(tikz(svg), encoding="utf-8")
+    command = [
+        "pandoc",
+        "--from=gfm-tex_math_dollars",
+        "--to=latex",
+        "--shift-heading-level-by=-1",
+        "--wrap=none",
+    ]
+    command += [f"--template={HERE / 'latex/template.tex'}", f"--lua-filter={HERE / 'latex/filter.lua'}"]
+    command += [f"--variable={key}={value}" for key, value in variables(front).items()]
+    tex = subprocess.run(command, input=body, capture_output=True, check=False, encoding="utf-8")
+    if tex.returncode or tex.stderr:
+        raise RuntimeError(f"pandoc: {tex.stderr}")
+    (folder / "manuscript.tex").write_text(tex.stdout, encoding="utf-8")
+    pack([folder / "manuscript.tex", folder / "figure-1.tex"], build / "arxiv-source.tar.gz")
+    return folder / "manuscript.tex"
+
+
+def pack(files, target):
+    """Write the files to a .tar.gz without the user, the paths or the time of this machine."""
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w") as archive:
+        for path in files:
+            entry = tarfile.TarInfo(path.name)
+            entry.size = path.stat().st_size
+            with path.open("rb") as stream:
+                archive.addfile(entry, stream)
+    target.write_bytes(gzip.compress(raw.getvalue(), mtime=0))
+
+
+def compile_pdf(source):
+    """Run tectonic. Return the page count, the first pages of the parts, and the lines that are too wide."""
+    for ending in (".aux", ".log", ".out", ".pdf"):
+        source.with_suffix(ending).unlink(missing_ok=True)
+    command = ["tectonic", "--keep-logs", "--keep-intermediates", source.name]
+    done = subprocess.run(command, cwd=source.parent, capture_output=True, check=False, encoding="utf-8")
+    if done.returncode:
+        raise RuntimeError(f"tectonic: {done.stderr}")
+    log = source.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
+    if "Missing character" in log:
+        raise RuntimeError("The font lacks a character: " + re.search("Missing character.*", log)[0])
+    aux = source.with_suffix(".aux").read_text(encoding="utf-8")
+    starts = {}
+    for name, label in [
+        ("Declarations", "declarations"),
+        ("References", "references"),
+        ("Appendix A", r"appendix-a-[\w-]+"),
+        ("Appendix B", r"appendix-b-[\w-]+"),
+        ("Appendix C", r"appendix-c-[\w-]+"),
+    ]:
+        starts[name] = int(re.search(rf"\\newlabel{{{label}}}{{{{.*?}}{{(\d+)}}", aux)[1])
+    pages = int(re.search(r"Output written on .*?\((\d+) pages?", log, re.S)[1])
+    return pages, starts, re.findall(r"^Overfull \\hbox.*", log, re.M)
+
+
+if __name__ == "__main__":
+    pages, starts, wide = compile_pdf(write_sources())
+    print(f"{pages} pages. The special issue wants fewer than {LIMIT}.")
+    for name, page in starts.items():
+        print(f"{name} starts on page {page}.")
+    for line in wide:
+        print(line)

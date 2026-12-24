@@ -1,0 +1,78 @@
+% The pandoc template of the paper. paper/build_pdf.py fills the front matter and the body.
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[preprint,12pt,nopreprintline]{elsarticle}
+
+% tectonic runs XeTeX. arXiv and Elsevier may run pdfTeX, so both ways are here.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}
+\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{¹}{\textsuperscript{1}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁶}{\textsuperscript{6}}
+\newunicodechar{⁷}{\textsuperscript{7}}
+\newunicodechar{⁸}{\textsuperscript{8}}
+\newunicodechar{⁹}{\textsuperscript{9}}
+
+\usepackage{microtype}
+\usepackage{array,booktabs,longtable}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\usepackage{caption}
+\captionsetup{font=small,justification=justified,singlelinecheck=false,skip=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTleft}{0pt}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{url}
+\urlstyle{same}
+\usepackage[unicode]{hyperref}
+\hypersetup{colorlinks,allcolors=blue!50!black,pdftitle={$title$},pdfauthor={$author$}}
+\usepackage{bookmark}
+
+% The headings carry their numbers in the text.
+\setcounter{secnumdepth}{0}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% The typed list of references, with a hanging indent.
+\newenvironment{referencelist}
+  {\setlength{\parindent}{-1.5em}\setlength{\leftskip}{1.5em}\setlength{\parskip}{3pt}}
+  {\par}
+
+\begin{document}
+\begin{frontmatter}
+\title{$title$}
+\author[inst]{$author$\corref{cor}\fnref{orcid}}
+\ead{$email$}
+\cortext[cor]{Corresponding author.}
+\fntext[orcid]{ORCID: \url{$orcid$}}
+\affiliation[inst]{organization={$organization$},city={$city$},country={$country$}}
+\begin{abstract}
+$abstract$
+\end{abstract}
+\begin{keyword}
+$keywords$
+\end{keyword}
+\end{frontmatter}
+
+$body$
+
+\end{document}
