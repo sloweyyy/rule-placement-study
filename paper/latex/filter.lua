@@ -219,6 +219,16 @@ local function cells(row)
   return out
 end
 
+-- The rows for measuring only, with a space where a path can break. For a table that has no room for whole paths.
+local function with_breaks(rows)
+  local out = {}
+  for r, row in ipairs(rows) do
+    out[r] = {}
+    for i, cell in ipairs(row) do out[r][i] = cell:gsub('\\allowbreak{}', ' ') end
+  end
+  return out
+end
+
 local function draw_table(el, caption, note)
   local rows, aligns, columns = { cells(el.head.rows[1]) }, {}, {}
   for _, body in ipairs(el.bodies) do
@@ -226,11 +236,15 @@ local function draw_table(el, caption, note)
   end
   for i, spec in ipairs(el.colspecs) do aligns[i] = tostring(spec[1]) end
   local room, gap, rest
-  for _, try in ipairs(GAPS) do
-    local found, fits, left = widths(rows, aligns, try)
-    if found then room, gap, rest = found, try, left end
-    if fits then break end
+  local function fit(texts)
+    for _, try in ipairs(GAPS) do
+      local found, fits, left = widths(texts, aligns, try)
+      if found then room, gap, rest = found, try, left end
+      if fits then break end
+    end
   end
+  fit(rows)
+  if not room then fit(with_breaks(rows)) end
   if not room then error('A table is too wide: ' .. caption) end
   -- Every table is as wide as the text, so the room that is left goes between the columns.
   gap = gap + math.floor(100 * rest / (2 * (#aligns - 1))) / 100

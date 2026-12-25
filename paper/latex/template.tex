@@ -27,6 +27,9 @@
 \newunicodechar{⁷}{\textsuperscript{7}}
 \newunicodechar{⁸}{\textsuperscript{8}}
 \newunicodechar{⁹}{\textsuperscript{9}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{⌈}{\ensuremath{\lceil}}
+\newunicodechar{⌉}{\ensuremath{\rceil}}
 
 \usepackage{microtype}
 \usepackage{array,booktabs,longtable}
@@ -84,12 +87,16 @@
 \cortext[cor]{Corresponding author.}
 \fntext[orcid]{ORCID: \url{$orcid$}}
 \affiliation[inst]{organization={$organization$},city={$city$},country={$country$}}
+$if(abstract)$
 \begin{abstract}
 $abstract$
 \end{abstract}
+$endif$
+$if(keywords)$
 \begin{keyword}
 $keywords$
 \end{keyword}
+$endif$
 \end{frontmatter}
 
 $body$

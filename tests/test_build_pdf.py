@@ -16,6 +16,7 @@ import build_pdf  # noqa: E402
 sys.path.pop(0)
 
 TEXT = (ROOT / "paper/manuscript.md").read_text(encoding="utf-8")
+SUPPLEMENT = (ROOT / "paper/supplement.md").read_text(encoding="utf-8")
 SVG = (ROOT / "paper/figures/figure-1.svg").read_text(encoding="utf-8")
 HIGHLIGHTS = [line[2:] for line in TEXT.split("**Keywords")[0].splitlines() if line.startswith("- ")]
 
@@ -26,6 +27,7 @@ needs_pandoc = pytest.mark.skipif(not shutil.which("pandoc"), reason="pandoc is 
 def built(tmp_path_factory):
     folder = tmp_path_factory.mktemp("build")
     build_pdf.write_sources(folder)
+    build_pdf.write_supplement(folder)
     return folder
 
 
@@ -143,6 +145,41 @@ def test_files_for_the_journal_and_arxiv(built):
             assert not entry.uname and not entry.uid
 
 
+@needs_pandoc
+def test_supplement_holds_every_section_and_table(built):
+    tex = (built / "latex/supplement.tex").read_text(encoding="utf-8")
+    front, _ = build_pdf.split(TEXT)
+    assert rf"\title{{Supplementary material for “{front['title']}”}}" in tex
+    assert rf"\author[inst]{{{front['author']}\corref" in tex
+    assert r"\begin{abstract}" not in tex and r"\begin{keyword}" not in tex
+    assert front["highlights"][0] not in tex
+    sections = re.findall(r"^## (S\d+\. .+)$", SUPPLEMENT, re.M)
+    assert re.findall(r"^\\section\{(.+?)\}\\label", tex, re.M) == sections and len(sections) >= 10
+    captions = re.findall(r"^\*\*(Table S\d+\. .+?)\*\*$", SUPPLEMENT, re.M)
+    found = re.findall(r"\\caption\*\{\\textbf\{(Table~S\d+\. .+?)\}\}", tex)
+    assert [caption.replace("~", " ", 1) for caption in found] == captions and len(captions) >= 11
+    with pytest.raises(ValueError):
+        build_pdf.split_supplement(SUPPLEMENT, front | {"title": "Another title"})
+
+
+# The signs outside ASCII that pdfTeX prints through t1enc.dfu and ts1enc.dfu, as far as a paper needs them.
+T1 = {chr(point) for point in range(0xC0, 0x180)} - set("×÷ĦħĿŀŉŦŧſĸ") | set("¡£«»¿–—‘’‚“”„‹›")
+TS1 = set("¢¥¦§¨©ª¬®¯°±´µ¶·º¼½¾†‡•‰€™←↑→↓")
+
+
+@needs_pandoc
+@pytest.mark.parametrize("name", ["manuscript", "figure-1", "supplement"])
+def test_pdftex_knows_every_sign(built, name):
+    template = (ROOT / "paper/latex/template.tex").read_text(encoding="utf-8")
+    ours, other = re.search(r"\\ifPDFTeX\n(.*?)\\else\n(.*?)\\fi\n", template, re.S).groups()
+    for package in ("[T1]{fontenc}", "[utf8]{inputenc}", "{textcomp}"):
+        assert r"\usepackage" + package in ours
+    mapped = set(re.findall(r"\\newunicodechar\{(.)\}", template.replace(other, "")))
+    signs = {sign for sign in (built / f"latex/{name}.tex").read_text(encoding="utf-8") if ord(sign) > 127}
+    lost = {f"U+{ord(sign):04X} {sign}" for sign in signs - mapped - T1 - TS1}
+    assert signs and not lost
+
+
 @pytest.mark.latex
 @pytest.mark.skipif(
     not (shutil.which("pandoc") and shutil.which("tectonic")), reason="pandoc or tectonic is not installed"
@@ -153,3 +190,14 @@ def test_pdf_fits_the_special_issue(built):
     assert source.with_suffix(".pdf").read_bytes().startswith(b"%PDF")
     assert 1 < starts["References"] <= starts["Appendix A"] <= pages
     assert pages < build_pdf.LIMIT, f"{pages} pages"
+
+
+@pytest.mark.latex
+@pytest.mark.skipif(
+    not (shutil.which("pandoc") and shutil.which("tectonic")), reason="pandoc or tectonic is not installed"
+)
+def test_supplement_compiles(built):
+    source = built / "latex/supplement.tex"
+    pages, _, wide = build_pdf.compile_pdf(source, parts={})
+    assert source.with_suffix(".pdf").read_bytes().startswith(b"%PDF") and pages > 1
+    assert all(float(re.search(r"\(([\d.]+)pt", line)[1]) < 5 for line in wide)

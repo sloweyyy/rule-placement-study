@@ -4,7 +4,8 @@ Usage: uv run python paper/build_pdf.py
 
 Writes build/latex/manuscript.tex, figure-1.tex and manuscript.pdf, build/highlights.txt and
 build/arxiv-source.tar.gz. The figure also gets a file of its own, build/figures/Figure_1.pdf.
-Prints the page count. The first run downloads LaTeX packages.
+paper/supplement.md becomes build/latex/supplement.tex and supplement.pdf in the same style.
+Prints the page counts. The first run downloads LaTeX packages.
 
 If the SVG of the figure ever gets a shape that tikz() does not know, headless Chrome can print it to a PDF
 for \\includegraphics instead.
@@ -60,12 +61,44 @@ def split(text):
     return front, "## " + body
 
 
+def split_supplement(text, front):
+    """Return the front matter of the supplement and its Markdown from the introduction on.
+
+    The author comes from the paper. The supplement has no abstract, no keywords and no highlights.
+    """
+    head, title, body = text.split("\n\n", 2)
+    if head != "# Supplement" or title != f"**{front['title']}**":
+        raise ValueError("The supplement does not start with the title of the paper")
+    kept = ("author", "orcid", "email", "organization", "city", "country")
+    return {"title": f"Supplementary material for “{front['title']}”"} | {
+        key: front[key] for key in kept
+    }, body
+
+
 def variables(front):
     """Return the front matter as LaTeX for the template. The highlights are a file of their own."""
     out = {key: escape(value) for key, value in front.items() if isinstance(value, str)}
-    out["keywords"] = " \\sep ".join(map(escape, front["keywords"]))
-    out["abstract"] = "\n\n".join(map(escape, front["abstract"]))
+    if "abstract" in front:
+        out["keywords"] = " \\sep ".join(map(escape, front["keywords"]))
+        out["abstract"] = "\n\n".join(map(escape, front["abstract"]))
     return out
+
+
+def to_latex(front, body):
+    """Return the .tex text of a front matter and a Markdown body. Needs pandoc."""
+    command = [
+        "pandoc",
+        "--from=gfm-tex_math_dollars",
+        "--to=latex",
+        "--shift-heading-level-by=-1",
+        "--wrap=none",
+    ]
+    command += [f"--template={HERE / 'latex/template.tex'}", f"--lua-filter={HERE / 'latex/filter.lua'}"]
+    command += [f"--variable={key}={value}" for key, value in variables(front).items()]
+    tex = subprocess.run(command, input=body, capture_output=True, check=False, encoding="utf-8")
+    if tex.returncode or tex.stderr:
+        raise RuntimeError(f"pandoc: {tex.stderr}")
+    return tex.stdout
 
 
 def tikz(svg, width=310):
@@ -119,21 +152,20 @@ def write_sources(build=BUILD):
     (build / "highlights.txt").write_text("\n".join(front["highlights"]) + "\n", encoding="utf-8")
     svg = (HERE / "figures/figure-1.svg").read_text(encoding="utf-8")
     (folder / "figure-1.tex").write_text(tikz(svg), encoding="utf-8")
-    command = [
-        "pandoc",
-        "--from=gfm-tex_math_dollars",
-        "--to=latex",
-        "--shift-heading-level-by=-1",
-        "--wrap=none",
-    ]
-    command += [f"--template={HERE / 'latex/template.tex'}", f"--lua-filter={HERE / 'latex/filter.lua'}"]
-    command += [f"--variable={key}={value}" for key, value in variables(front).items()]
-    tex = subprocess.run(command, input=body, capture_output=True, check=False, encoding="utf-8")
-    if tex.returncode or tex.stderr:
-        raise RuntimeError(f"pandoc: {tex.stderr}")
-    (folder / "manuscript.tex").write_text(tex.stdout, encoding="utf-8")
+    (folder / "manuscript.tex").write_text(to_latex(front, body), encoding="utf-8")
     pack([folder / "manuscript.tex", folder / "figure-1.tex"], build / "arxiv-source.tar.gz")
     return folder / "manuscript.tex"
+
+
+def write_supplement(build=BUILD):
+    """Write the .tex file of the supplement. Needs pandoc."""
+    folder = build / "latex"
+    folder.mkdir(parents=True, exist_ok=True)
+    front, _ = split((HERE / "manuscript.md").read_text(encoding="utf-8"))
+    text = (HERE / "supplement.md").read_text(encoding="utf-8")
+    target = folder / "supplement.tex"
+    target.write_text(to_latex(*split_supplement(text, front)), encoding="utf-8")
+    return target
 
 
 def pack(files, target):
@@ -148,7 +180,17 @@ def pack(files, target):
     target.write_bytes(gzip.compress(raw.getvalue(), mtime=0))
 
 
-def compile_pdf(source):
+# The parts of the paper and the LaTeX labels of their headings.
+PARTS = {
+    "Declarations": "declarations",
+    "References": "references",
+    "Appendix A": r"appendix-a-[\w-]+",
+    "Appendix B": r"appendix-b-[\w-]+",
+    "Appendix C": r"appendix-c-[\w-]+",
+}
+
+
+def compile_pdf(source, parts=PARTS):
     """Run tectonic. Return the page count, the first pages of the parts, and the lines that are too wide."""
     for ending in (".aux", ".log", ".out", ".pdf"):
         source.with_suffix(ending).unlink(missing_ok=True)
@@ -161,13 +203,7 @@ def compile_pdf(source):
         raise RuntimeError("The font lacks a character: " + re.search("Missing character.*", log)[0])
     aux = source.with_suffix(".aux").read_text(encoding="utf-8")
     starts = {}
-    for name, label in [
-        ("Declarations", "declarations"),
-        ("References", "references"),
-        ("Appendix A", r"appendix-a-[\w-]+"),
-        ("Appendix B", r"appendix-b-[\w-]+"),
-        ("Appendix C", r"appendix-c-[\w-]+"),
-    ]:
+    for name, label in parts.items():
         starts[name] = int(re.search(rf"\\newlabel{{{label}}}{{{{.*?}}{{(\d+)}}", aux)[1])
     pages = int(re.search(r"Output written on .*?\((\d+) pages?", log, re.S)[1])
     return pages, starts, re.findall(r"^Overfull \\hbox.*", log, re.M)
@@ -216,5 +252,7 @@ if __name__ == "__main__":
     print(f"{pages} pages. The special issue wants fewer than {LIMIT}.")
     for name, page in starts.items():
         print(f"{name} starts on page {page}.")
-    for line in wide:
+    pages, _, more = compile_pdf(write_supplement(), parts={})
+    print(f"The supplement has {pages} pages.")
+    for line in wide + more:
         print(line)

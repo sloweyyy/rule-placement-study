@@ -122,8 +122,9 @@ brew install pandoc tectonic
 uv run python paper/build_pdf.py
 ```
 
-It writes `manuscript.tex`, `figure-1.tex` and `manuscript.pdf` to `build/latex/`. The highlights go to `build/highlights.txt`,
-and the source for arXiv to `build/arxiv-source.tar.gz`. It prints the page count. The first run downloads LaTeX packages.
+It writes `manuscript.tex`, `figure-1.tex` and `manuscript.pdf` to `build/latex/`. The supplement becomes `supplement.pdf`
+in the same folder. The highlights go to `build/highlights.txt`,
+and the source for arXiv to `build/arxiv-source.tar.gz`. It prints the page counts. The first run downloads LaTeX packages.
 
 `uv run pytest -m latex` builds the PDF and checks that it has fewer than 36 pages. The normal test run leaves it out.
 
@@ -141,6 +142,16 @@ uv run python paper/render_pages.py    # page images for a review by eye, in bui
 The build also writes the figure as a file of its own, `build/figures/Figure_1.pdf`.
 [coverage.md](paper/journal/coverage.md) says which test recomputes the numbers of each table. For a full review, a coding
 agent can follow the [jss-format-check](.claude/skills/jss-format-check/SKILL.md) skill.
+
+### Prepare the submission
+
+`paper/build_submission.py` builds the paper, the supplement and the figure, and writes every file of the upload to
+`build/submission/`. Start with `upload-list.md` there: it gives the item type of each file, the checklist and what is still
+open. The biography is not in the repository, so give its Markdown file with `--vitae`.
+
+```bash
+uv run python paper/build_submission.py --vitae <path-to-markdown>
+```
 
 ## Run trials
 

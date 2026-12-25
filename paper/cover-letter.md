@@ -2,11 +2,11 @@
 
 [to fill: date]
 
-To [to fill: name of the editor], Journal of Systems and Software
+To Dr. Dalia, Dr. Di Sorbo, Dr. Pagano, Dr. Panichella, Dr. Regano and Dr. Visaggio, Journal of Systems and Software
 
-**Special issue: Reliable and Trustworthy Automated SE**
+**Special Issue on Reliable and Trustworthy Automated Software Engineering**
 
-Dear [to fill: name of the editor],
+Dear Dr. Dalia, Dr. Di Sorbo, Dr. Pagano, Dr. Panichella, Dr. Regano and Dr. Visaggio,
 
 Please consider the manuscript "Does the denial message matter? Coding agents after a blocked command, from small to
 frontier models" for the special issue.

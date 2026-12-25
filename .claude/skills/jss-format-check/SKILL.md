@@ -58,8 +58,13 @@ Check each finding of both subagents yourself before you report it.
 
 ## 5. Print the list for the upload
 
-Print every rule marked `submission`, as a list for the author to tick. These need a person, so never mark one as done. Say
-which files are ready in `build/`: the PDF, the `.tex` sources, `highlights.txt` and `figures/Figure_1.pdf`.
+```sh
+uv run python paper/build_submission.py
+```
+
+This writes every file of the upload to `build/submission/`. Add `--vitae <path-to-markdown>` if the author gives a biography.
+Print `build/submission/upload-list.md`: the files with their item types, every rule marked `submission` as a list for the
+author to tick, and the items that are still open. These need a person, so never mark one as done.
 
 ## 6. Report
 
