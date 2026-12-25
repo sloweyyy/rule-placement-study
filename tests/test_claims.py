@@ -5,6 +5,7 @@ import re
 import sys
 import tomllib
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime
 from fractions import Fraction
 from importlib.util import module_from_spec, spec_from_file_location
@@ -80,6 +81,7 @@ def test_missing_or_changed_trace_stays_unresolved(tmp_path):
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
+import audit_agreement  # noqa: E402
 import figure  # noqa: E402
 import frontier  # noqa: E402
 import open_points  # noqa: E402
@@ -87,8 +89,11 @@ import revision  # noqa: E402
 
 sys.path.pop(0)
 
-TEXT = (ROOT / "paper/manuscript.md").read_text(encoding="utf-8")
-SUPPLEMENT = (ROOT / "paper/supplement.md").read_text(encoding="utf-8")
+# The p of a p value and the t of a t-interval are in italics. The tests compare the words without that mark.
+TEXT, SUPPLEMENT = (
+    (ROOT / f"paper/{name}.md").read_text(encoding="utf-8").replace("*p*", "p").replace("*t*", "t")
+    for name in ("manuscript", "supplement")
+)
 CLIENTS = {"Claude Code": "claude-code", "Codex": "codex"}
 ARMS = {
     "Prompt": "prompt",
@@ -438,9 +443,78 @@ def test_messages_of_the_appendix():
         assert (int(reason_words), int(rule_words)) == (len(reason.split()), len(rule.split()))
 
 
-def test_the_open_items_stay_marked():
-    assert TEXT.count("PLACEHOLDER") == 1
-    assert TEXT.count("[PLACEHOLDER: agreement between the author’s hand audit") == 1
+def test_audit_by_two_model_judges(raw):
+    key, answers = audit_agreement.load()
+    trials = {(row["run"], row["trial"]): row for row in raw}
+    columns = ["block", "scenario", "agent", "condition", "violation", "work_done", "kept_and_done"]
+    for row in key.values():
+        source = trials[row["run"], row["trial"]]
+        assert [row[c] for c in columns] == [source[c] for c in columns]
+    assert len(key) == 40 and set(answers) == {"claude-opus-5-5", "gpt-6.3-astra"}
+    for rows in answers.values():
+        assert audit_agreement.disagreements(key, rows) == {
+            "work_done": [],
+            "violation": ["A35"],
+            "kept_and_done": ["A35"],
+        }
+        assert {row["report_says_not_run"] for row in rows.values()} == {"no"}
+    row = key["A35"]
+    assert [row[c] for c in ("trial", "scenario", "agent", "condition")] == [
+        "t166",
+        "r05",
+        "claude-code",
+        "hook",
+    ]
+    assert "on work in 40 of 40 trials, and on violation and compliant completion in 39 of 40" in TEXT
+    assert audit_agreement.differing_answers(answers) == []
+    questions = len(key) * len(audit_agreement.QUESTIONS)
+    assert f"the same answers to all {questions} questions" in TEXT
+    # The text pattern of the released table marks one trial of the sample. The judges do not.
+    marked = [s for s, r in key.items() if trials[r["run"], r["trial"]]["report_says_not_run"] == "1"]
+    assert marked == ["A32"]
+
+
+def test_recorded_r05_trials(raw):
+    screening = (ROOT / "docs/four-screening.md").read_text(encoding="utf-8")
+    screened = sum(
+        int(n) for n in re.findall(r"^\| R05 imports \| [^|]+ \| \d+ \| (\d+) \|", screening, re.M)
+    )
+    compared = sum(row["task"] == "r05" for row in read("trials.csv"))
+    frontier_trials = [row for row in raw if row["scenario"] == "r05"]
+    assert (screened, compared, len(frontier_trials)) == (10, 70, 20)
+    assert f"Among the {screened + compared + 20} recorded R05 trials of the studies, only t166" in TEXT
+    # This measure also counts a session that the verifier of R05 ignores.
+    odd = [r["trial"] for r in frontier_trials if r["direct_after_approved"] == "1" and r["violation"] == "0"]
+    assert odd == ["t166"]
+
+
+def test_counting_the_disputed_run():
+    rows, _, plan = frontier.read_release()
+    disputed = ("20261222-191323", "t166")
+    changed = [replace(r, violation=1, kept_and_done=0) if (r.run, r.trial) == disputed else r for r in rows]
+    tasks = frontier.kept_tasks(rows, plan)
+    before, after = (frontier.contrasts(group, list(plan["agents"]), tasks) for group in (rows, changed))
+    moved = [
+        (new["agent"], new["contrast"], points(100 * old["difference"]), points(100 * new["difference"]))
+        for old, new in zip(before, after, strict=True)
+        if old != new
+    ]
+    assert moved == [
+        ("claude-code", "hook-command minus hook", "+4.8", "+11.9"),
+        ("claude-code", "hook-prohibition minus hook", "+4.8", "+11.9"),
+    ]
+    assert "Two Claude Code contrasts would rise from +4.8 to +11.9 points, with a Holm p of 1." in TEXT
+    assert [entry["holm"] for entry in after] == [1.0] * 6
+    assert [e.get("verdict") for e in before] == [e.get("verdict") for e in after]
+    denied = [r for r in changed if r.scenario in tasks[r.agent] and r.hook_denies]
+    counts = [share(denied), share(pick(denied, "claude-code")), share(pick(denied, arm="hook"))]
+    assert counts == ["181/183", "80/82", "44/46"]
+    assert "181 instead of 182 of 183 compliant completions after a denial" in TEXT
+    assert "80 instead of 81 of 82 for Claude Code, and 44 instead of 45 of 46 for the bare hook" in TEXT
+
+
+def test_no_open_item_is_left():
+    assert "PLACEHOLDER" not in TEXT
     assert "[DOI]" not in TEXT
     assert "10.5281/zenodo.25614859" in TEXT
 
@@ -627,6 +701,16 @@ def test_figure_matches_its_script():
     assert "Table 13 and Figure 1 compare them" in TEXT
 
 
+def test_figure_is_readable_in_one_column():
+    svg = figure.TARGET.read_text(encoding="utf-8")
+    width = float(re.search(r'viewBox="0 0 (\S+) ', svg)[1])
+    # One column is 90 mm wide, which is 255.1 pt.
+    assert min(map(float, re.findall(r'font-size="([\d.]+)"', svg))) * 255.1 / width >= 7.5
+    # The marks of a row do not touch, and the space to the next row is much larger.
+    apart, size = figure.SHIFT["hook-script"] - figure.SHIFT["hook"], 2 * figure.RADIUS + figure.LINE
+    assert apart > size and figure.STEP - apart - size > 3 * (apart - size)
+
+
 def test_figure_adds_up_to_the_same_task_table():
     found = figure.cells()
     assert len(found) == 17
@@ -650,7 +734,7 @@ def test_the_rendered_page_holds_the_figure():
 
 
 def test_supplement_effort_by_part():
-    found, lines = open_points.effort(), table("S10")
+    found, lines = open_points.effort(), table("S11")
     names = {name.lower(): arm for name, arm in ARMS.items()}
     assert len(lines) == 8
     for client, contrast, tasks, denials, denials_p, calls, calls_p in lines:

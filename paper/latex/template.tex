@@ -37,24 +37,43 @@
 \renewcommand{\floatpagefraction}{0.8}
 \usepackage{caption}
 \captionsetup{font=small,justification=justified,singlelinecheck=false,skip=4pt}
+\captionsetup[table]{justification=raggedright}
 \setlength{\LTcapwidth}{\textwidth}
 \setlength{\LTleft}{0pt}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usepackage{url}
 \urlstyle{same}
+% A link breaks after a slash or a hyphen, so not after "https:" and not inside "10.48550".
+\def\UrlBreaks{\do\/\do\-}
+\def\UrlBigBreaks{}
+\def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\:}
 \usepackage[unicode]{hyperref}
 \hypersetup{colorlinks,allcolors=blue!50!black,pdftitle={$title$},pdfauthor={$author$}}
 \usepackage{bookmark}
 
+% Less space around the title, so that the keywords stay on the first page.
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\pprintMaketitle}{\vskip36pt}{\vskip6pt}{}{\PackageError{paper}{The title page has changed}{}}
+\patchcmd{\pprintMaketitle}{\vskip18pt}{\vskip6pt}{}{\PackageError{paper}{The title page has changed}{}}
+\makeatother
+
 % The headings carry their numbers in the text.
 \setcounter{secnumdepth}{0}
 \setlength{\emergencystretch}{3em}
+% Prefer many lines with a little more space to one line with a lot, and let a link break as freely as a text.
+\tolerance=1000
+\AtBeginDocument{\def\UrlBreakPenalty{0}}
+% A table that can break starts on a new page if less than this is left, so no page holds only its first rows.
+\newcommand{\roomfor}[1]{\par\penalty0\relax\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\newpage\fi}
+% These words stay whole in front of their number.
+\hyphenation{Section Sections Table Tables Figure Figures Appendix Supplement}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
-% The typed list of references, with a hanging indent.
+% The typed list of references, with a hanging indent. It is one size smaller, so that the paper fits the page limit.
 \newenvironment{referencelist}
-  {\setlength{\parindent}{-1.5em}\setlength{\leftskip}{1.5em}\setlength{\parskip}{3pt}}
+  {\def\UrlBreakPenalty{100}\small\raggedright\setlength{\parindent}{-1.5em}\setlength{\leftskip}{1.5em}\setlength{\parskip}{3pt}}
   {\par}
 
 \begin{document}

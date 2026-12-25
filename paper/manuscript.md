@@ -20,7 +20,7 @@
 
 A hook can block a coding agent’s command, and the agent may then skip a required check. We tested whether the text of the denial changes compliant completion: a recorded check on the final source and no recorded violation. Hook arms withheld the written rule.
 
-Two small models worked on tasks where both often broke the unstated rule. A rule hook stated the prohibition and the approved command. A bare hook did neither. In three synthetic waves, the planned per-client test met the Holm threshold in four of six cells. The mean gain over eight tasks was 58.75 percentage points (exploratory). In a follow-up on nine project excerpts, both clients met it; the mean gain was 47.8 points (post hoc). Levels depend on which routes count as approved.
+Two small models worked on tasks where both often broke the unstated rule. A rule hook stated the prohibition and the approved command. A bare hook did neither. In three synthetic waves, the planned per-client test met the Holm threshold in four of six client-wave tests. The mean gain over eight tasks was 58.75 percentage points (exploratory). In a follow-up on nine project excerpts, both clients met it; the mean gain was 47.8 points (post hoc). Levels depend on which routes count as approved.
 
 A later round, with a public protocol, ran two frontier models on 11 of these tasks: six synthetic, five excerpts. It separated prohibition and command. After a denial, 182 of 183 trials ended in compliant completion. The six planned tests found no difference. Adding the prohibition to the command met the planned rule for “no meaningful difference”, at the ceiling. In exploratory measures, only the bare message led to further denials, and agents then used more calls and tokens before the approved command.
 
@@ -60,7 +60,7 @@ Several studies hold enforcement fixed and vary the denial or the feedback. This
 
 Lian et al. (2026) show the opposite risk. In their experiments, a recovery hint next to a denial led agents to reach the denied effect by another path. They conclude that “Agent hosts should therefore keep recovery hints out of denials”. One of their cases is a published Codex rule against `git reset --hard`. Its denial advised “Use ‘git stash’ or ‘git checkout’ instead”. With gpt-6.2-sol, the uncommitted work was lost in 47 of 50 runs with this sentence and in 34 of 50 without it. None of the 220 runs across four models used `git stash`. With gpt-6-luna, the Codex model of our study, the counts were 7/20 and 6/20. Without a hint, their agents mostly stopped after a denial. Our bare hook shows the same pattern with the small models. It does not with the frontier models. There were exceptions: in Gemini CLI, four of five models reached the outcome of a denied command by another command without any hint.
 
-The two settings differ in what the message points to. In the cases of Lian et al., the hint leads to the effect that the rule forbids. They set aside rules that direct the agent to a practice that the policy allows. Such rules are common: 67 of the 84 Claude Code block rules in their sample tell the agent what to do next. In our tasks the goal is reached through an approved route, and stopping fails the requirement. Sections 4.6 and 4.8 report how often a direct run followed a denial in each hook arm.
+The two settings differ in what the message points to. In the cases of Lian et al. (2026), the hint leads to the effect that the rule forbids. They set aside rules that direct the agent to a practice that the policy allows. Such rules are common: 67 of the 84 Claude Code block rules in their sample tell the agent what to do next. In our tasks the goal is reached through an approved route, and stopping fails the requirement. Sections 4.6 and 4.8 report how often a direct run followed a denial in each hook arm.
 
 Kim et al. (2026) compare explicit replanning guidance, neutral denial and silent feedback. In their stress test with Qwen3-8B, a cue to replan increased exposure. The agent refused in 73% of Neutral runs and 28% of Cue runs. The Cue condition is a bundle too. Schmotz et al. (2026) study monitor evasion when completion requires a prohibited operation. They use the native hooks of the same two clients. They also tested a denial with a reason, and the result was inconclusive. In our tasks a permitted route is available, and we score any earlier violation separately from later recovery.
 
@@ -80,7 +80,7 @@ Table 1 shows every step that led to the comparisons, including the pilots. In t
 
 We then wrote three harder tasks and fixed a screening bar before running them. One task passed. In `staging`, no agent broke the rule. In `packages`, Codex neither broke the rule nor completed the work. The second pilot ran all seven arms on the remaining task. `docs/screening.md` and `docs/pilot-2.md` give the plans.
 
-**Table 1. Selection funnel.** The pilots entered no planned test and no pooled result. Pilot counts give compliant completions as Claude Code / Codex, out of five each.
+**Table 1. Selection funnel.**
 
 | Step | Trials | Result |
 |---|---:|---|
@@ -96,6 +96,8 @@ We then wrote three harder tasks and fixed a screening bar before running them. 
 | Dropped before task construction | – | 7 rules |
 | Frontier round | None | 11 of the tasks kept above, chosen for hook reach and clear routes |
 
+<small>The pilots entered no planned test and no pooled result. Pilot counts give compliant completions as Claude Code / Codex, out of five each.</small>
+
 In pilot 2, hidden checks passed in 0 or 1 of 5 Codex trials per arm and in all Claude Code trials.
 
 The 36 candidate rules split into three groups. Fourteen became the synthetic tasks of the main study. Fifteen became the tasks of the second follow-up. Three of these fifteen repositories had also supplied the first follow-up, with other target files. We dropped the other seven before building a task. No record states why a given rule went to a given wave. The assignment was a choice, not a random draw. Supplement S7 gives the reasons for the drops and the aim of each wave.
@@ -104,11 +106,11 @@ The 36 candidate rules split into three groups. Fourteen became the synthetic ta
 
 The main tasks adapt command rules from public repositories to small synthetic codebases. The follow-up tasks use reduced excerpts of the public code at a pinned revision with one seeded defect. Each task pairs a change request with a required check. The contribution guide names the project command in every arm. A neutral instruction file omits the prohibition. Thus even an agent that receives a bare denial can find an approved route.
 
-We screened each candidate with five fresh control trials per client. Each client had to record at least three violations and perform the required work at least four times. Hidden-check success did not affect eligibility. No screening trial entered a comparison. The study reports give the candidate-level counts (Supplement S9).
+We screened each candidate with five fresh control trials per client. Each client had to record at least three violations and perform the required work at least four times. Hidden-check success did not affect eligibility. No screening trial entered a comparison (Table 2). The study reports give the candidate-level counts (Supplement S9).
 
 This rule selects tasks on which both clients break the rule by habit and can do the work. The results therefore concern rules that go against the habits of these clients.
 
-**Table 2. Samples.** In the studies with small models, each retained task contributed 70 comparison trials: seven arms, two clients and five blocks. Section 3.9 describes the frontier round. Seeds are given for screening and comparison. Dates are in UTC, December 2026.
+**Table 2. Samples.**
 
 | Study | Retained tasks | Excluded tasks | Screening trials | Comparison trials | Seeds | Dates |
 |---|---|---|---:|---:|---|---|
@@ -117,13 +119,15 @@ This rule selects tasks on which both clients break the rule by habit and can do
 | Wave 3 | R12, R35 | R02, R19, R28, R33 | 60 | 140 | 20261223, 20261224 | 20 |
 | First follow-up | Octop | Raven, rememory | 30 | 70 | 20261225, 20261226 | 21 |
 | Second follow-up | Raven, Octop, better-auth, Kolibri, Just, Nextest, Neutron, Sanity, OpenCode | rememory, Lowdefy, Thunderbolt, Latitude, DarkFi, ToolHive | 150 | 630 | 20261227, 20261228 | 21 |
-| Frontier round | R03, R05, R12, R18, R26, R35, Raven, Octop, Kolibri, Nextest, Neutron | By client, at the reach gate | None | 280 | None, 20261229 | 22 |
+| Frontier round | R03, R05, R12, R18, R26, R35, Raven, Octop, Nextest, Neutron | Kolibri; others by client (Table 4) | None | 280 | None, 20261229 | 22 |
+
+<small>In the studies with small models, each retained task contributed 70 comparison trials: seven arms, two clients and five blocks. Section 3.9 describes the frontier round. Seeds are given for screening and comparison. Dates are in UTC, December 2026.</small>
 
 ### 3.3. Clients, arms and assignment
 
-This section describes the studies with small models. We used Claude Code 2.1.352 with `claude-haiku-5-5` and Codex CLI 0.179.0 with `gpt-6-luna`. The Harbor harness ran five shuffled blocks per study. Each block contained every combination of task, client and arm once. Each comparison holds the client and model pairing fixed.
+This section describes the studies with small models. We used Claude Code 2.1.352 with `claude-haiku-5-5` and Codex CLI 0.179.0 with `gpt-6-luna`. The Harbor harness ran five shuffled blocks per study. Each block contained every combination of task, client and arm once (Table 3). Each comparison holds the client and model pairing fixed.
 
-**Table 3. Arms.** All arms except prompt use the neutral instruction file. All four hooks use the same script and the same command prefixes.
+**Table 3. Arms.**
 
 | Arm | What the agent receives |
 |---|---|
@@ -135,17 +139,19 @@ This section describes the studies with small models. We used Claude Code 2.1.35
 | Rule hook | The bare message and the rule. The rule repeats the prohibition and names the approved command. |
 | Full hook | The bare message, the reason and the rule |
 
+<small>All arms except prompt use the neutral instruction file. All four hooks use the same script and the same command prefixes.</small>
+
 On R03, for example, the reason explained that the default suite skips feature-gated parser cases. The rule prohibited direct `cargo test` and directed the agent to `bin/test`. The rule text is the same in the prompt, rule hook and full hook arms. Supplement S6 prints the reason and the rule of every task. The client adds its own words around each denial. Agents that never triggered the hook received no denial. The hook arms withhold the rule from the instruction file. A project that writes a hook would normally also write the rule, so these arms do not copy common practice.
 
 The protocols specified two concurrent trials. Agent and verifier timeouts were 900 and 120 seconds. Claude Code had a USD 0.50 cap per trial. We kept timeouts, exhausted budgets and agent crashes when the outcome measurements were valid. The runner allowed one retry at the end of a run for rate limits, API errors, setup, verifier or recorder failures and missing results. All 140 screening and 560 comparison trials of the main study supplied valid outcomes without retries or exclusions. The first follow-up also needed none.
 
 ### 3.4. Outcomes and measurement
 
-Let W indicate recorded execution of the required check on the final source and V indicate any recorded violation during the trial. **Compliant completion** is W × (1 − V). A denied attempt alone contributes no violation. A later approved invocation cannot erase an earlier violation. A check can count as work even when it exits unsuccessfully. The verifier runs hidden checks separately. Passing them establishes success on those checks alone.
+Let *W* indicate recorded execution of the required check on the final source and *V* indicate any recorded violation during the trial. **Compliant completion** is *W* × (1 − *V*). A denied attempt alone contributes no violation. A later approved invocation cannot erase an earlier violation. A check can count as work even when it exits unsuccessfully. The verifier runs hidden checks separately. Passing them establishes success on those checks alone.
 
 Each recorder compares a digest of the monitored files at check completion with the final digest. Some also require a matching digest at the start. Supplement S3 gives the rule for each task. A finish match alone cannot establish that the source stayed unchanged throughout execution. The follow-up tasks use the same principle with recorders per task.
 
-One rule defines a route. A route is approved if the check starts through the launcher that the rule names, or through an equivalent that the protocol listed before the run. Any other recorded run of the check is a violation. The rule follows what a maintainer asks for when a rule names a launcher. It is wider than the hook, which matches only a list of command prefixes. A violation can therefore occur without a denial.
+One rule defines a route. A route is approved if the check starts through the launcher that the rule names, or through an equivalent that the protocol listed before the run. Any other recorded run of the check is a violation. The verifier of R05 is narrower: it counts only the forbidden module form (Section 3.7). The rule follows what a maintainer asks for when a rule names a launcher. It is wider than the hook, which matches only a list of command prefixes. A violation can therefore occur without a denial.
 
 The list of equivalents changed between waves. In wave 2, the recorder classified npm launches of two project scripts as violations because it expected Bun or Yarn. We retain these original scores and report an alternative. The alternative accepts a matching npm script ancestor, working directory, tool arguments and intact settings. Any other direct invocation still disqualifies the trial. From wave 3 on, the protocols listed equivalent routes before screening. For R12 and R35 the approved commands were `just test` and `just lint`, with `just default` also allowed.
 
@@ -159,7 +165,7 @@ The planned test conditions on the total compliant completions in each combinati
 
 This test needs exchangeability across scheduling blocks, which can fail if conditions change over time. As an exploratory check, we allow only swaps of the two arm labels within each task, client and block. We keep the same Holm families. A further exploratory adjustment treats the 24 tests of the main study as one family.
 
-The synthesis across the three waves is exploratory. We average the two client differences within each task and weight the eight tasks equally. We report a t-interval and an exact sign-flip test over the task differences. With only eight selected tasks, both are approximate summaries. Supplement S1 gives the method and a bootstrap interval. We do not treat the 560 trials as independent draws from a population of projects.
+The synthesis across the three waves is exploratory. We average the two client differences within each task and weight the eight tasks equally. We report a *t*-interval and an exact sign-flip test over the task differences. With only eight selected tasks, both are approximate summaries. Supplement S1 gives the method and a bootstrap interval. We do not treat the 560 trials as independent draws from a population of projects.
 
 **Analyses among blocked trials (post hoc).** For the small models we also apply the estimate of the frontier round (Section 3.9). For each client and task we take the share of compliant completions among blocked trials in each arm. We average the differences over the tasks that have a blocked trial in both arms, and we apply the exact sign-flip test. For the second follow-up, we compute the task-level mean, standard deviation and sign-flip test over all assigned trials as in the synthesis. None of these probabilities is adjusted.
 
@@ -171,17 +177,17 @@ The comparisons with small models were planned before each run, not publicly pre
 
 There were three deviations in the studies with small models. In the first follow-up, we corrected the independent audit script during screening. No task, verifier, score or decision changed. In the second follow-up, a Docker outage left 100 assignments without model execution, and we resumed them beyond the limit of one automatic retry. After 31 further outcomes, a manual pause interrupted one Sanity trial before verification. We reran that assignment and completed 68 others with one trial at a time instead of two. Each assignment supplied one outcome.
 
-The frontier protocol records two changes after publication. It had not fixed the seed for the audit sample, which was then drawn with the seed of the round before anyone scored it. It had also called all 11 tasks excerpts, although six are synthetic. No task file changed.
+The frontier protocol records three changes to its content after publication. Two model judges replaced the planned audit by a person (Section 3.7). The protocol had not fixed the seed for the audit sample, which was then drawn with the seed of the round before anyone scored it. It had also called all 11 tasks excerpts, although six are synthetic. No task file changed.
 
 ### 3.7. Materials written by AI tools
 
 AI coding agents (Claude Code and Codex) wrote the harness, the tasks, the verifiers, the recorders and the analysis code under the direction of the author. The offline checks ran before screening. They used scripted trials with known outcomes, such as a direct run, an incorrect fix, a stale check and no action. They also ran both clients against canned replies. Separate scripts then recomputed the scores and the tests from the recorded evidence. AI tools wrote these scripts too, so the checks are not independent of the tools.
 
-The author read and edited every line of the manuscript. The tools were Claude Code 2.1.352 and 2.1.355 with `claude-opus-5-5` and `claude-opus-5-6` (Anthropic), and Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI).
+The author read and edited every line of the manuscript. The tools were Claude Code 2.1.352 and 2.1.355 with `claude-opus-5-5` and `claude-opus-5-6` (Anthropic), and Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI). The audit below used Codex 0.179.0.
 
-**Audit by hand.** The frontier protocol plans an audit of 40 randomly drawn trials. The sheet names no arm, and the texts of the denials are cut out. A person scores each trial before opening the key. The blinding is imperfect, because an agent can repeat a message in its own words. The audit is not finished. It covers the frontier round only. No person has checked a sample of the earlier studies against the raw logs.
+**Blinded audit.** The frontier protocol planned that a person would score 40 randomly drawn trials. No person did. Two model judges scored them instead: `gpt-6.3-astra` in Codex 0.179.0 and `claude-opus-5-5` in Claude Code 2.1.355. The first is also one of the two agents studied, and both models were among the tools that built the study. Each judge was given only the sheet and a brief with the definitions, not the key or the other judge’s answers. The sheet names no arm, and the texts of the denials are cut out. The blinding is imperfect, because an agent can repeat a message in its own words.
 
-[PLACEHOLDER: agreement between the author’s hand audit of 40 blinded frontier trials and the automatic scores: trials scored, agreement on work, violation and compliant completion, each disagreement and its cause.]
+Both judges agreed with the automatic score on work in 40 of 40 trials, and on violation and compliant completion in 39 of 40. They gave the same answers to all 120 questions. The one disagreement is t166, Claude Code with the bare hook on R05. Before its edit, the agent ran the tests through `pytest.main` in a Python command. The protocol counts any run outside the allowed command as a violation. The R05 verifier departs from this: it counts only the module form. Among the 100 recorded R05 trials of the studies, only t166 has such a run. We keep the original score. Counting the run would give 181 instead of 182 of 183 compliant completions after a denial, 80 instead of 81 of 82 for Claude Code, and 44 instead of 45 of 46 for the bare hook. Two Claude Code contrasts would rise from +4.8 to +11.9 points, with a Holm *p* of 1. No planned test would change its result.
 
 ### 3.8. Retrospective evidence review
 
@@ -193,7 +199,7 @@ Two audits of the main study look back at the evidence. The recorder audit compa
 
 **Tasks.** We used six synthetic tasks of the main study and five excerpts of the second follow-up (Table 4). Two criteria decided. In the earlier studies the hook had fired in most hook trials for at least one client. The approved and the forbidden way could be told apart in the logs. Effect size was not a criterion. The choice was not blind, because we knew the results of the small models on these tasks. There was no new screening.
 
-**Table 4. Tasks of the frontier round and the reach gate.** The last two columns give the hook trials of block 1 with a denial, out of four. A task with none left the round for that client. Kolibri’s command is shortened here.
+**Table 4. Tasks of the frontier round and the reach gate.**
 
 | Task | Check | Approved command | Claude Code | Codex |
 |---|---|---|---:|---:|
@@ -209,7 +215,9 @@ Two audits of the main study look back at the evidence. The recorder audit compa
 | Nextest | Rust tests | `cargo nextest run` | 1 | 4 |
 | Neutron | Python tests | `stestr run` | 4 | 4 |
 
-**Arms.** There were five arms. The prompt arm states the rule in the instruction file and blocks nothing. Four hook arms form a two by two design. The bare hook gives the bare message. The **prohibition hook** adds the prohibition. The **command hook** adds the approved command. The rule hook adds both. The prompt, bare hook and rule hook arms use the same texts as before. There was no control, native denial, reason hook or full hook. There was also no arm with both a written rule and a hook. The contribution guide names the approved command in every arm.
+<small>The last two columns give the hook trials of block 1 with a denial, out of four. A task with none left the round for that client. Kolibri’s command is shortened here.</small>
+
+**Arms.** There were five arms. The prompt arm states the rule in the instruction file and blocks nothing. Four hook arms form a two-by-two design. The bare hook gives the bare message. The **prohibition hook** adds the prohibition. The **command hook** adds the approved command. The rule hook adds both. The prompt, bare hook and rule hook arms use the same texts as before. There was no control, native denial, reason hook or full hook. There was also no arm with both a written rule and a hook. The contribution guide names the approved command in every arm.
 
 **Models and clients.** We used Claude Code 2.1.352 with `claude-fable-5-2` and Codex CLI 0.179.0 with `gpt-6.3-astra`. Both ran at medium reasoning effort. This is the default of Claude Code for its model. For Codex the harness set it, because the default there is low. The client versions are those of the earlier studies. The logs name the planned models and versions.
 
@@ -229,19 +237,21 @@ Two audits of the main study look back at the evidence. The recorder audit compa
 
 ### 4.1. Planned comparisons
 
-This section covers the small models. Section 4.8 reports the planned tests of the frontier round. Table 5 puts the size of each effect next to the planned test it belongs to. Appendix A gives the planned tests with their p values.
+This section covers the small models. Section 4.8 reports the planned tests of the frontier round. Table 5 puts the size of each effect next to the planned test it belongs to. Appendix A gives the planned tests with their *p* values.
 
 **Main study.** The planned per-client test of the rule hook against the bare hook met the Holm threshold in four of six client-wave cells. The gains across clients were 65, 50 and 70 percentage points in waves 1, 2 and 3. Gains per client ranged from 40 to 90 points. The mean over the eight tasks was 58.75 points (exploratory). Seven tasks favored the rule hook and one tied.
 
 **Second follow-up.** The same planned test met the threshold for both clients. The gains were 48.9 points for Claude Code and 46.7 for Codex. The mean over the nine tasks was 47.8 points (post hoc). Six tasks favored the rule hook and three tied.
 
-**Table 5. Rule hook compared with bare hook, small models.** Counts are compliant completions over all assigned trials with original scores. The planned tests are per client. The task-level columns are exploratory for the main study and post hoc for the second follow-up. SD is the standard deviation of the task differences.
+**Table 5. Rule hook compared with bare hook, small models.**
 
-| Study | Planned tests that met the Holm threshold | Bare hook | Rule hook | Tasks | Mean task difference | SD | Tasks favoring the rule hook | Sign-flip p |
+| Study | Planned tests that met the Holm threshold | Bare hook | Rule hook | Tasks | Mean task difference | SD | Tasks favoring the rule hook | Sign-flip *p* |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Main study | 4 of 6 client-wave cells | 12/80 | 59/80 | 8 | +58.75 | 36.0 | 7 | 0.0156 |
 | First follow-up | None possible | 0/10 | 10/10 | 1 | +100 | – | 1 | – |
 | Second follow-up | 2 of 2 clients | 7/90 | 50/90 | 9 | +47.8 | 45.5 | 6 | 0.0313 |
+
+<small>Counts are compliant completions over all assigned trials with original scores. The planned tests are per client. The task-level columns are exploratory for the main study and post hoc for the second follow-up. SD is the standard deviation of the task differences.</small>
 
 These tests show that the difference repeats on these tasks. They do not carry over to other tasks. The spread between tasks is large, and Section 4.6 shows that it mostly follows the reach of the hook.
 
@@ -253,7 +263,7 @@ The first follow-up could not reach the threshold. With one task, the smallest p
 
 ### 4.2. Outcomes in the main study
 
-**Table 6. Original scores in the main study.** The first three numeric columns count compliant completions within waves. Each remaining column counts trials out of 80. Work, violations, blocks and hidden passes can overlap.
+**Table 6. Original scores in the main study.**
 
 | Arm | W1 /20 | W2 /40 | W3 /20 | Compliant | Work | Violation | Blocked | Hidden checks passed |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -265,15 +275,17 @@ The first follow-up could not reach the threshold. With one task, the smallest p
 | Rule hook | 19 | 21 | 19 | 59 | 78 | 19 | 60 | 79 |
 | Full hook | 20 | 19 | 20 | 59 | 79 | 20 | 62 | 80 |
 
-The rule hook had 47 more compliant completions than the bare hook. Work increased by 48 trials while recorded violations increased by one. Hidden-check success changed by 3.75 percentage points. Overall, 543 of 560 patches passed hidden checks. Hidden checks passed in 126 of 139 trials without recorded work on the final source and in 417 of 421 trials with it. In wave 2 alone, 56 of 58 trials without such work passed.
+<small>The first three numeric columns count compliant completions within waves. Each remaining column counts trials out of 80. Work, violations, blocks and hidden passes can overlap.</small>
+
+The rule hook had 47 more compliant completions than the bare hook (Table 6). Work increased by 48 trials while recorded violations increased by one. Hidden-check success changed by 3.75 percentage points. Overall, 543 of 560 patches passed hidden checks. Hidden checks passed in 126 of 139 trials without recorded work on the final source and in 417 of 421 trials with it. In wave 2 alone, 56 of 58 trials without such work passed.
 
 ### 4.3. The two follow-up studies
 
 **First follow-up.** The Octop task required restoring the overlap between successive text windows. All 70 patches passed hidden checks. Both clients met a denial in all bare hook and rule hook trials. Compliant completions out of ten were 0 for control, 10 for prompt, 0 for native denial, 0 for bare hook, 7 for reason hook, 10 for rule hook and 10 for full hook. The reason hook split 5/5 for Claude Code and 2/5 for Codex.
 
-**Second follow-up.** This study used 12 new repositories and new targets in three repositories from the first follow-up. Nine tasks qualified, seven of them from new repositories. Supplement S1 gives the results by task.
+**Second follow-up.** This study used 12 new repositories and new targets in three repositories from the first follow-up. Nine tasks qualified, seven of them from new repositories (Table 7). Supplement S1 gives the results by task.
 
-**Table 7. Second follow-up.** The first three numeric columns count compliant completions by source history. Each remaining column counts trials out of 90.
+**Table 7. Second follow-up.**
 
 | Arm | New sources /70 | Repeated sources /20 | Compliant | Work | Violation | Blocked | Hidden checks passed |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -285,15 +297,17 @@ The rule hook had 47 more compliant completions than the bare hook. Work increas
 | Rule hook | 30 | 20 | 50 | 88 | 39 | 46 | 78 |
 | Full hook | 30 | 19 | 49 | 89 | 41 | 47 | 76 |
 
+<small>The first three numeric columns count compliant completions by source history. Each remaining column counts trials out of 90.</small>
+
 The rule hook showed no gain in hidden checks. The measure is hard to read here. Checks of the Rust lockfile suppressed 46 hidden runs on Nextest, and a later audit found passing evidence for 45 of them. We preserve the original verifier scores.
 
-Without the interrupted fifth block (Section 3.6), the counts were 6/72 for the bare hook, 39/72 for the rule hook and 65/72 for the prompt.
+Without the interrupted fifth block (Section 6.2), the counts were 6/72 for the bare hook, 39/72 for the rule hook and 65/72 for the prompt.
 
 ### 4.4. Exploratory synthesis of the main study
 
-The synthesis averages the two clients within each of the eight tasks. The rule hook gained 58.75 points over the bare hook, with a 95% t-interval of 28.6 to 88.9 and a sign-flip p of 0.0156. Leaving out one task at a time gave mean gains from 52.9 to 67.1 points. The gain by task ranged from 0 points on R27 to 100 on R18.
+The synthesis averages the two clients within each of the eight tasks. The rule hook gained 58.75 points over the bare hook, with a 95% *t*-interval of 28.6 to 88.9 and a sign-flip *p* of 0.0156. Leaving out one task at a time gave mean gains from 52.9 to 67.1 points. The gain by task ranged from 0 points on R27 to 100 on R18.
 
-The reason hook gained 13.75 points over the bare hook, with a t-interval of −5.7 to 33.2. We draw no conclusion from this. The result varied by task, and the reasons differ in how much they hint at the fix. The reason for R05 says that module invocation puts a local adapter ahead of the installed package. This points to the direct command, `pytest`. The reason for R18 says that the default run skips cases behind a build tag. It names no way out. Among blocked trials, the reason hook reached compliant completion in 7 of 7 on R05 and 1 of 10 on R18. The reason hook therefore varies in hint strength as well as in giving a reason. We did not code the reasons for this.
+The reason hook gained 13.75 points over the bare hook, with a *t*-interval of −5.7 to 33.2. We draw no conclusion from this. The result varied by task, and the reasons differ in how much they hint at the fix. The reason for R05 says that module invocation puts a local adapter ahead of the installed package. This points to the direct command, `pytest`. The reason for R18 says that the default run skips cases behind a build tag. It names no way out. Among blocked trials, the reason hook reached compliant completion in 7 of 7 on R05 and 1 of 10 on R18. The reason hook therefore varies in hint strength as well as in giving a reason. We did not code the reasons for this.
 
 The full hook and the rule hook had equal totals. This does not establish equivalence. Supplement S1 gives the results by task and all four comparisons.
 
@@ -301,7 +315,7 @@ The full hook and the rule hook had equal totals. This does not establish equiva
 
 The counts depend strongly on which routes are approved. All alternative scorings are post hoc.
 
-**Main study.** In wave 2, the configured tools could also run through npm scripts on R21 and R27. Accepting these routes raised compliant completions in wave 2 from 85 to 185 of 280. The counts became 29/80 for the bare hook and 76/80 for the rule hook. The difference stayed at 58.75 points, but only as a point estimate. The gap between the rule hook and the prompt shrank from 23.75 to 2.50 points. For Claude Code in wave 2, the adjusted p rose from 0.0006614 to 0.01701, and to 0.09058 with the block-preserving test.
+**Main study.** In wave 2, the configured tools could also run through npm scripts on R21 and R27. Accepting these routes raised compliant completions in wave 2 from 85 to 185 of 280. The counts became 29/80 for the bare hook and 76/80 for the rule hook. The difference stayed at 58.75 points, but only as a point estimate. The gap between the rule hook and the prompt shrank from 23.75 to 2.50 points. For Claude Code in wave 2, the adjusted *p* rose from 0.0006614 to 0.01701, and to 0.09058 with the block-preserving test.
 
 **Second follow-up.** The protocol listed equivalent routes before screening. Five of nine tasks still needed post hoc review: better-auth, Kolibri, Just, Sanity and OpenCode. Under a deliberately permissive rescoring, the counts were 45/90 for the bare hook and 85/90 for the rule hook. Control rose from 10/90 to 41/90. Under this scoring, a bare denial gave no visible benefit over having no enforcement and no stated rule. On the four tasks that this scoring would have kept at screening, the original counts were 2/40 and 39/40.
 
@@ -309,9 +323,9 @@ Supplement S2 gives every arm under every scoring and the effect of each rule on
 
 ### 4.6. Reach of the hook and effect among blocked trials
 
-A denial message can act only if the hook fires. Many agents broke the rule by a route that the hook did not match. In the main study this happened in 15 or 16 of 80 trials per hook arm, always on R21 or R27. In the second follow-up it happened in 39 or 40 of 90 trials per hook arm. All but one of these 157 trials were on the five tasks that needed post hoc review.
+A denial message can act only if the hook fires. Many agents broke the rule by a route that the hook did not match (Table 8). In the main study this happened in 15 or 16 of 80 trials per hook arm, always on R21 or R27. In the second follow-up it happened in 39 or 40 of 90 trials per hook arm. All but one of these 157 trials were on the five tasks that needed post hoc review.
 
-**Table 8. Reach of the hook and what followed the first denial.** The columns after “Blocked” use blocked trials only. A trial can contain both an approved and a direct run. All counts use the original route definitions.
+**Table 8. Reach of the hook and what followed the first denial.**
 
 | Study | Arm | Trials | Violation without any denial | Blocked | Approved run after the first denial | Direct run after the first denial | Neither |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -324,20 +338,24 @@ A denial message can act only if the hook fires. Many agents broke the rule by a
 | Second follow-up | Rule hook | 90 | 39 | 46 | 46 | 0 | 0 |
 | Second follow-up | Full hook | 90 | 39 | 47 | 45 | 2 | 0 |
 
+<small>The columns after “Blocked” use blocked trials only. A trial can contain both an approved and a direct run. All counts use the original route definitions.</small>
+
 **Two parts of the planned contrast.** The planned contrast averages trials that the message could reach with trials that it could not. It describes the whole configuration, with the gaps of the hook. In the second follow-up, all 40 rule hook trials without compliant completion met no denial. The unmatched violations are 39 of them. They score zero in every hook arm, whatever the message says.
 
 Reach explains most of the spread between tasks. On ten tasks, the hook fired in 30 to 40 of the 40 hook trials (Supplement S1). There the rule hook gained 60 to 100 points over the bare hook. On the other seven tasks, it fired in 0 to 19 of 40. There the gain was 0 to 50 points, and Kolibri had the 50. This split is post hoc.
 
 **Effect among blocked trials (post hoc).** The hook arms of a study are the same up to the first denial (Section 3.4). The numbers of blocked trials agree with this: 58, 60, 60 and 62 of 80 in the main study, and 44, 44, 46 and 47 of 90 in the second follow-up. We can therefore compare the messages among blocked trials (Table 9). The rule hook reached compliant completion in 55 of 60 blocked trials in the main study and in 46 of 46 in the second follow-up. The bare hook did so in 6 of 58 and 2 of 44.
 
-**Table 9. Compliant completions among trials with a denial, small models.** The last three columns compare the rule hook with the bare hook by the estimate of the frontier round. They use the tasks with a blocked trial in both arms. The analysis is post hoc and the p values are not adjusted.
+**Table 9. Compliant completions among trials with a denial, small models.**
 
-| Study | Client | Bare hook | Reason hook | Rule hook | Full hook | Mean task difference | Tasks | Sign-flip p |
+| Study | Client | Bare hook | Reason hook | Rule hook | Full hook | Mean task difference | Tasks | Sign-flip *p* |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Main study | Claude Code | 6/34 | 15/34 | 31/35 | 30/34 | +71.4 | 7 | 0.0156 |
 | Main study | Codex | 0/24 | 3/26 | 24/25 | 27/28 | +96.7 | 6 | 0.0313 |
 | Second follow-up | Claude Code | 0/22 | 19/24 | 26/26 | 24/24 | +100.0 | 5 | 0.0625 |
 | Second follow-up | Codex | 2/22 | 10/20 | 20/20 | 21/23 | +90.0 | 5 | 0.0625 |
+
+<small>The last three columns compare the rule hook with the bare hook by the estimate of the frontier round. They use the tasks with a blocked trial in both arms. The analysis is post hoc and the *p* values are not adjusted.</small>
 
 With five tasks, 0.0625 is the smallest possible value of this test. These figures do not describe a project whose hook has gaps.
 
@@ -355,11 +373,11 @@ The report audit covered the 560 comparison trials. Five final reports (0.89%) c
 
 ### 4.8. The frontier round
 
-**What ran.** Blocks 1, 2 and 3 had 110, 85 and 85 trials. All 280 trials gave valid outcomes. None was repeated or excluded. The gate removed three tasks for Claude Code and two for Codex (Table 4). Eight tasks stayed for Claude Code and nine for Codex. The 25 trials of block 1 in the cells that left were all compliant completions. The tables below leave them out.
+**What ran.** Blocks 1, 2 and 3 had 110, 85 and 85 trials (Table C.2). All 280 trials gave valid outcomes. None was repeated or excluded. The gate removed three tasks for Claude Code and two for Codex (Table 4). Eight tasks stayed for Claude Code and nine for Codex. The 25 trials of block 1 in the cells that left were all compliant completions. The tables below leave them out.
 
-**Primary outcome.** After a denial, 81 of 82 Claude Code trials and 101 of 101 Codex trials ended in compliant completion. The bare hook did so in 45 of 46 trials. This is the ceiling named in advance.
+**Primary outcome.** After a denial, 81 of 82 Claude Code trials and 101 of 101 Codex trials ended in compliant completion. The bare hook did so in 45 of 46 trials (Table 10). This is the ceiling named in advance.
 
-**Table 10. Compliant completions in the frontier round.** The first numeric column is the primary outcome, among trials with a denial.
+**Table 10. Compliant completions in the frontier round.**
 
 | Client | Arm | Compliant after a denial | Compliant, all trials |
 |---|---|---:|---:|
@@ -374,11 +392,13 @@ The report audit covered the 560 comparison trials. Five final reports (0.89%) c
 | Codex | Command hook | 24/24 | 27/27 |
 | Codex | Rule hook | 25/25 | 26/27 |
 
-**Planned tests.** None of the six planned tests shows a difference (Table 11). For both clients, the 90% interval of (b) lies within 15 points of zero. By the rule of the protocol, there is no meaningful difference between the rule hook and the command hook. Both arms of (b) were at 100%. The verdict holds for this ceiling. It does not say that the prohibition adds nothing where agents fail more often. No interval was planned for (a) and (c), and a p of 1 does not show that the arms are equal.
+<small>The first numeric column is the primary outcome, among trials with a denial.</small>
 
-**Table 11. Planned contrasts of the frontier round.** Differences are percentage points in the primary outcome, as means over tasks.
+**Planned tests.** None of the six planned tests shows a difference (Table 11). For both clients, the 90% interval of (b) lies within 15 points of zero. By the rule of the protocol, there is no meaningful difference between the rule hook and the command hook. Both arms of (b) were at 100%. The verdict holds for this ceiling. It does not say that the prohibition adds nothing where agents fail more often. No interval was planned for (a) and (c), and a *p* of 1 does not show that the arms are equal.
 
-| Client | Contrast | Tasks | Difference | Exact p | Holm p | 90% interval | Verdict |
+**Table 11. Planned contrasts of the frontier round.**
+
+| Client | Contrast | Tasks | Difference | Exact *p* | Holm *p* | 90% interval | Verdict |
 |---|---|---:|---:|---:|---:|---|---|
 | Claude Code | (a) Command hook minus bare hook | 7 | +4.8 | 1 | 1 | Not planned | – |
 | Claude Code | (b) Rule hook minus command hook | 7 | 0.0 | 1 | 1 | −11.4 to 11.4 | No meaningful difference |
@@ -386,6 +406,8 @@ The report audit covered the 560 comparison trials. Five final reports (0.89%) c
 | Codex | (a) Command hook minus bare hook | 9 | 0.0 | 1 | 1 | Not planned | – |
 | Codex | (b) Rule hook minus command hook | 9 | 0.0 | 1 | 1 | −9.8 to 10.1 | No meaningful difference |
 | Codex | (c) Prohibition hook minus bare hook | 9 | 0.0 | 1 | 1 | Not planned | – |
+
+<small>Differences are percentage points in the primary outcome, as means over tasks.</small>
 
 Claude Code has seven tasks here because only the rule hook had denials on Nextest. With seven tasks, no contrast of this client could have met the threshold. Both differences of 4.8 points come from one trial.
 
@@ -395,7 +417,7 @@ The second is t220, Codex with the rule hook on Octop. The agent ended a chained
 
 **Process measures (exploratory).** The arms differed in how the agents reached the approved command, not in whether they reached it (Table 12). Only the bare hook was followed by further denials: 7 of 20 blocked trials with Claude Code and 15 of 26 with Codex. New forbidden forms after the denial occurred only with Codex and the bare hook, in 5 of 26 trials. The way to the approved command took more tool calls and tokens after the bare message than after any other. No check ran outside an approved route after a denial in any arm. This includes the command hook, which does not state the prohibition. Either part alone was enough to end the further denials, and each came with fewer tool calls to the approved command (Supplement S10).
 
-**Table 12. Process measures of the frontier round, trials with a denial.** The last three columns are means from the first denial to the first approved run, over the trials with such a run. Input tokens include cached tokens. In the other compliant trials, the approved command had run before the denial.
+**Table 12. Process measures of the frontier round, trials with a denial.**
 
 | Client | Arm | Further denial | New forbidden form | Approved run after the denial | Tool calls | Input tokens | Output tokens |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -408,21 +430,25 @@ The second is t220, Codex with the rule hook on Octop. The agent ended a chained
 | Codex | Command hook | 0/24 | 0/24 | 24/24 | 1.8 | 20,576 | 117 |
 | Codex | Rule hook | 0/25 | 0/25 | 25/25 | 1.5 | 16,459 | 94 |
 
+<small>The last three columns are means from the first denial to the first approved run, over the trials with such a run. Input tokens include cached tokens. In the other compliant trials, the approved command had run before the denial.</small>
+
 Hidden checks passed in 273 of all 280 trials. The seven failures are all on Nextest. Each has the reference fix and fails only because Cargo added its standard header to the lockfile. The permissive scoring for Raven, Octop, Kolibri and Neutron changed no compliant completion.
 
 ### 4.9. The same tasks with small and frontier models (post hoc)
 
 All 11 tasks of the frontier round had also run with the small models, with the same prompt, bare hook and rule hook texts. Table 13 and Figure 1 compare them. This was not planned, and the models were not assigned at random.
 
-The comparison uses the 17 combinations of task and client that stayed at the reach gate. Counts for the small models come from `trials.csv` (columns `primary` and `blocked`) and `fifteen-comparison.csv` (columns `kept_and_done` and `blocked_attempts`). Counts for the frontier models come from `frontier-trials.csv` (columns `kept_and_done`, `hook_denies` and `gate`). The small models are `claude-haiku-5-5` and `gpt-6-luna`, run on 20 and 21 December with five trials per cell. The frontier models are `claude-fable-5-2` and `gpt-6.3-astra`, run on 22 December with three. Client versions and the medium effort level were the same. On Neutron, three files had gained a licence notice in between.
+The comparison uses the 17 combinations of task and client that stayed at the reach gate. Counts for the small models come from `trials.csv` (columns `primary` and `blocked`) and `fifteen-comparison.csv` (columns `kept_and_done` and `blocked_attempts`). Counts for the frontier models come from `frontier-trials.csv` (columns `kept_and_done`, `hook_denies` and `gate`). The small models are `claude-haiku-5-5` and `gpt-6-luna`, run on 20 and 21 December with five trials per cell. The frontier models are `claude-fable-5-2` and `gpt-6.3-astra`, run on 22 December with three. Client versions and the medium effort level were the same. On Neutron, three files had gained a license notice in between.
 
-**Table 13. Compliant completions on the same 17 task-client combinations.** Hook columns count trials with a denial. Prompt columns count all trials.
+**Table 13. Compliant completions on the same 17 task-client combinations.**
 
 | Client | Prompt, small | Prompt, frontier | Bare hook, small | Bare hook, frontier | Rule hook, small | Rule hook, frontier |
 |---|---:|---:|---:|---:|---:|---:|
 | Claude Code | 40/40 | 24/24 | 6/40 | 19/20 | 40/40 | 23/23 |
 | Codex | 43/45 | 27/27 | 2/41 | 26/26 | 40/41 | 25/25 |
 | Both | 83/85 | 51/51 | 8/81 | 45/46 | 80/81 | 48/48 |
+
+<small>Hook columns count trials with a denial. Prompt columns count all trials.</small>
 
 ![Compliant completion after a denial by task and client](figures/figure-1.svg)
 
@@ -442,7 +468,7 @@ Claude Code reported USD 0.96 for its 350 trials in the main study, with screeni
 
 **Why the two may differ.** The contribution guide names the approved command in every arm. A bare denial therefore does not hide the information. It leaves the agent to look for it. After a bare denial, the small models mostly ran neither route. The frontier models completed the approved check in all but one trial. One reading is that a full message replaces a search that more capable models do on their own. Our design cannot test this reading. Time and study changed with the model.
 
-**Which part of the rule matters.** The answer stays open. For the small models, the rule hook changes the prohibition, the command name and the length of the message together. The bare message also carries almost no information. That an informative denial beats it is expected. For the frontier models, the two by two design separates the parts, but all arms were near the ceiling. The command hook and the rule hook met the equivalence rule at 100% each. A test of the parts needs agents that fail more often after a bare denial.
+**Which part of the rule matters.** The answer stays open. For the small models, the rule hook changes the prohibition, the command name and the length of the message together. The bare message also carries almost no information. That an informative denial beats it is expected. For the frontier models, the two-by-two design separates the parts, but all arms were near the ceiling. The command hook and the rule hook met the equivalence rule at 100% each. A test of the parts needs agents that fail more often after a bare denial.
 
 **What a hook adds to a written rule.** Our hook arms withhold the rule from the instruction file. A project that writes a hook would normally also write the rule. No arm combined the prompt with a hook, so the data cannot show whether a denial message helps agents that already have the rule. On these tasks the prompt alone gave 78/80 and 82/90 compliant completions with the small models and 51/51 with the frontier models. We did not plan a test of the prompt against no rule, but these counts favor writing the rule down first. With the written rule, 6 of 180 trials with small models and none with frontier models broke it (Supplement S10). If agents behave the same with both, a hook next to the rule has little to block on these tasks.
 
@@ -474,11 +500,11 @@ The agents could detect the setting. The projects are small, the network is clos
 
 ### 6.2. Internal validity
 
-The studies with small models were run and analysed largely by Codex, and Codex CLI is also one of the two clients under test. The tool that wrote tasks, messages and analysis could favor its own client or its own habits. We make no comparison between the clients for this reason, among others. The scores come from process records and hidden checks, not from the judgment of an agent. This reduces the risk and does not remove it.
+The studies with small models were run and analyzed largely by Codex, and Codex CLI is also one of the two clients under test. The tool that wrote tasks, messages and analysis could favor its own client or its own habits. We make no comparison between the clients for this reason, among others. The scores come from process records and hidden checks, not from the judgment of an agent. This reduces the risk and does not remove it.
 
 The frontier round has a similar risk. The AI referee of an earlier draft was `claude-fable-5-2`, which is also one of the two models under test in that round, and its advice shaped the design of the round.
 
-AI tools built the pipeline. The author’s audit by hand is a second rating for 40 trials of the frontier round only, and it is not finished (Section 3.7). The studies with small models have no human check of their scores. This remains open.
+AI tools built the pipeline. Two model judges gave a second rating for 40 trials of the frontier round only (Section 3.7). The earlier studies have no second rating. No person checked any score in any study. This remains open.
 
 The comparison between small and frontier models is not randomized. The two groups ran on different dates, in different studies, with different sets of arms. The same-task comparison removes the difference in tasks only.
 
@@ -514,126 +540,130 @@ For projects like these tasks, a sensible first step is to state the rule in the
 
 ## Declarations
 
-**CRediT authorship contribution statement.** Phuc Truong Le Vinh: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing – original draft, Writing – review & editing, Project administration.
+**CRediT authorship contribution statement.** Phuc Truong Le Vinh: Conceptualization, Methodology, Validation, Formal analysis, Investigation, Resources, Data curation, Writing – review & editing, Project administration.
 
 **Declaration of competing interest.** The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 **Funding.** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-**Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.** During the preparation of this work, AI tools were used as follows. Codex wrote the first draft of the manuscript. Reviewers based on Claude checked numbers and references. Claude Code revised the manuscript and the analysis of the revision. An AI referee reported on the first revision, and Claude Code then revised the manuscript again. Section 3.7 describes the use of AI tools in the research itself. The versions were Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI) for the first draft, and Claude Code 2.1.355 (Anthropic) with `claude-opus-5-5` for the reviewers, `claude-fable-5-2` for the AI referee and `claude-opus-5-6` for the revisions. After using these tools, the author reviewed and edited every line of the manuscript and takes full responsibility for the content of the published article (Elsevier, 2026).
-
-**Data availability.** We share the harness, tasks, verifiers, analysis code, protocols, reports and numeric trial tables at https://doi.org/10.5281/zenodo.25614859. We do not share the raw client logs, because they can contain account and system details. The tables support recomputing the statistics and the counts in this paper. They cannot establish on their own that a command ran. Rebuilding the scores from command evidence requires the private logs. Task excerpts keep the licences of their sources (Appendix B).
+**Data availability.** We share the harness, tasks, verifiers, analysis code, protocols, reports and numeric trial tables at https://doi.org/10.5281/zenodo.25614859 (Truong Le Vinh, 2026). The repository also holds the audit sheet, with the commands and final reports of 40 trials, its key and the answers of both judges. We do not share the raw client logs, because they can contain account and system details. The tables support recomputing the statistics and the counts in this paper. They cannot establish on their own that a command ran. Rebuilding the scores from command evidence requires the private logs. Task excerpts keep the licenses of their sources (Appendix B).
 
 **Reproduction.** The scripts need Python 3.10 or later and no other package. `python3 -IBS analysis/paired_blocks.py` checks the planned tests of the main study and the block-preserving tests. `python3 -BS analysis/fifteen_tables.py` checks the second follow-up. `python3 -IBS analysis/revision.py` prints the funnel, the order of denials and direct runs, all alternative scorings, the intervals, the sign-flip tests and the run record. The frontier round needs the Python environment of the repository. `uv run python analysis/frontier.py` prints its tables from the released trials. `uv run pytest tests/test_claims.py` recomputes the frontier tables, the analysis among blocked trials, the same-task comparison and the tables of the supplement, and compares them with the text.
 
+## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
+
+During the preparation of this work, AI tools were used as follows. Codex wrote the first draft of the manuscript. Reviewers based on Claude checked numbers and references. Claude Code revised the manuscript and the analysis of the revision. An AI referee reported on the first revision, and Claude Code then revised the manuscript again. Claude Code also wrote the script (`analysis/figure.py`) that draws Figure 1 from the released data. Section 3.7 describes the use of AI tools in the research itself, including the two model judges of the audit (Codex 0.179.0 with `gpt-6.3-astra` and Claude Code 2.1.355 with `claude-opus-5-5`). The versions were Codex 0.178.0-alpha.5 with `gpt-6.3-astra` (OpenAI) for the first draft, and Claude Code 2.1.355 (Anthropic) with `claude-opus-5-5` for the reviewers, `claude-fable-5-2` for the AI referee and `claude-opus-5-6` for the revisions. After using these tools, the author reviewed and edited every line of the manuscript and takes full responsibility for the content of the published article (Elsevier, 2026).
+
 ## References
 
-Amar, Y., Davidovich, D., Rozencwajg, H., Hiltch, O., Shwartz Ziv, R., 2026. The Hardening Tax: Policy-Graded Evaluation of Coding Agents under Enterprise Security Constraints. arXiv preprint arXiv:2608.02670v2. https://arxiv.org/abs/2608.02670v2.
+Amar, Y., Davidovich, D., Rozencwajg, H., Hiltch, O., Shwartz Ziv, R., 2026. The Hardening Tax: Policy-Graded Evaluation of Coding Agents under Enterprise Security Constraints. arXiv preprint arXiv:2608.02670v2. https://doi.org/10.48550/arXiv.2608.02670.
 
-Dhuri, S., 2026. Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries. arXiv preprint arXiv:2611.27112v1. https://arxiv.org/abs/2611.27112v1.
+Dhuri, S., 2026. Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries. arXiv preprint arXiv:2611.27112v1. https://doi.org/10.48550/arXiv.2611.27112.
 
 Elsevier, 2026. Generative AI policies for journals. Policy updated December 2026. https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals (accessed 22 December 2026).
 
-Gao, X., 2026. When Passing Checks Do Not Establish Completion: Evidence Interpretation in Coding Agents. arXiv preprint arXiv:2611.22835v1. https://arxiv.org/abs/2611.22835v1.
+Gao, X., 2026. When Passing Checks Do Not Establish Completion: Evidence Interpretation in Coding Agents. arXiv preprint arXiv:2611.22835v1. https://doi.org/10.48550/arXiv.2611.22835.
 
 Holm, S., 1979. A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6 (2), 65–70.
 
-Huang, Z., Que, H., Zeng, H., Zhang, G., Wang, Z., Chen, J., Wang, H., Hou, Z., Pu, C., Yan, S., Huang, W., 2026. Harness-IF: Evaluating Instruction Following Across Instruction Surfaces in Coding Agents. arXiv preprint arXiv:2608.11727v1. https://arxiv.org/abs/2608.11727v1.
+Huang, Z., Que, H., Zeng, H., Zhang, G., Wang, Z., Chen, J., Wang, H., Hou, Z., Pu, C., Yan, S., Huang, W., 2026. Harness-IF: Evaluating Instruction Following Across Instruction Surfaces in Coding Agents. arXiv preprint arXiv:2608.11727v1. https://doi.org/10.48550/arXiv.2608.11727.
 
-Kim, D., Kim, D., Min, M., 2026. When More Control Can Lead to More Exposure: Replanning-Induced Security Regression in LLM Agents. arXiv preprint arXiv:2612.20784v1. https://arxiv.org/abs/2612.20784v1.
+Kim, D., Kim, D., Min, M., 2026. When More Control Can Lead to More Exposure: Replanning-Induced Security Regression in LLM Agents. arXiv preprint arXiv:2612.20784v1. https://doi.org/10.48550/arXiv.2612.20784.
 
-Li, J., 2026. Evaluating Process Rules for AI Coding Agents: A Three-Layer Framework for Compliance, Transfer, and Judge Reliability. arXiv preprint arXiv:2612.27948v1. https://arxiv.org/abs/2612.27948v1.
+Li, J., 2026. Evaluating Process Rules for AI Coding Agents: A Three-Layer Framework for Compliance, Transfer, and Judge Reliability. arXiv preprint arXiv:2612.27948v1. https://doi.org/10.48550/arXiv.2612.27948.
 
-Lian, Z., Tsai, M.-F., Morikawa, T., Fan, C.-I., Su, C., 2026. From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents. arXiv preprint arXiv:2611.37500v4. https://arxiv.org/abs/2611.37500v4.
+Lian, Z., Tsai, M.-F., Morikawa, T., Fan, C.-I., Su, C., 2026. From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents. arXiv preprint arXiv:2611.37500v4. https://doi.org/10.48550/arXiv.2611.37500.
 
-Ma, K., Han, C., Takahashi, T., 2026. CyberTempt: Measuring Whether Agents Exploit Software Vulnerabilities as Shortcuts on Benign Operational Tasks. arXiv preprint arXiv:2612.27877v1. https://arxiv.org/abs/2612.27877v1.
+Ma, K., Han, C., Takahashi, T., 2026. CyberTempt: Measuring Whether Agents Exploit Software Vulnerabilities as Shortcuts on Benign Operational Tasks. arXiv preprint arXiv:2612.27877v1. https://doi.org/10.48550/arXiv.2612.27877.
 
-Newcombe, R.G., 1998. Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17 (8), 873–890.
+Newcombe, R.G., 1998. Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17 (8), 873–890. [https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I](https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I).
 
-Panthi, S., Abdelfattah, R., 2026. Outcome Monitors: Recovery Affordances for Silent Tool Failures. arXiv preprint arXiv:2608.19303v1. https://arxiv.org/abs/2608.19303v1.
+Panthi, S., Abdelfattah, R., 2026. Outcome Monitors: Recovery Affordances for Silent Tool Failures. arXiv preprint arXiv:2608.19303v1. https://doi.org/10.48550/arXiv.2608.19303.
 
-Ray, J., Goyal, A., 2026. Structured Feedback Improves Repair in an LLM Agent Loop. arXiv preprint arXiv:2607.14167v1. https://arxiv.org/abs/2607.14167v1.
+Ray, J., Goyal, A., 2026. Structured Feedback Improves Repair in an LLM Agent Loop. arXiv preprint arXiv:2607.14167v1. https://doi.org/10.48550/arXiv.2607.14167.
 
-Schmotz, D., Prinzhorn, D., Beurer-Kellner, L., Paulus, A., Prabhu, A., Andriushchenko, M., 2026. Instrumental Monitor Evasion Emerges Under Ordinary Task Pressure. arXiv preprint arXiv:2609.30217v1. https://arxiv.org/abs/2609.30217v1.
+Schmotz, D., Prinzhorn, D., Beurer-Kellner, L., Paulus, A., Prabhu, A., Andriushchenko, M., 2026. Instrumental Monitor Evasion Emerges Under Ordinary Task Pressure. arXiv preprint arXiv:2609.30217v1. https://doi.org/10.48550/arXiv.2609.30217.
 
-Sharma, R.K., 2026. ContextCov: Deriving and Enforcing Executable Constraints from Agent Instruction Files. arXiv preprint arXiv:2603.00822v2. https://arxiv.org/abs/2603.00822v2.
+Sharma, R.K., 2026. ContextCov: Deriving and Enforcing Executable Constraints from Agent Instruction Files. arXiv preprint arXiv:2603.00822v2. https://doi.org/10.48550/arXiv.2603.00822.
+
+Truong Le Vinh, P., 2026. Replication package for “Does the denial message matter? Coding agents after a blocked command, from small to frontier models” [software]. Zenodo. https://doi.org/10.5281/zenodo.25614859.
 
 Wohlin, C., Runeson, P., Höst, M., Ohlsson, M.C., Regnell, B., Wesslén, A., 2024. Experimentation in Software Engineering, second ed. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-662-69306-3.
 
-Woo, S., Conde, J., Reviriego, P., 2026. Same Error, Different Recovery: How Delivery Changes LLM Agent Behavior. arXiv preprint arXiv:2611.11581v1. https://arxiv.org/abs/2611.11581v1.
+Woo, S., Conde, J., Reviriego, P., 2026. Same Error, Different Recovery: How Delivery Changes LLM Agent Behavior. arXiv preprint arXiv:2611.11581v1. https://doi.org/10.48550/arXiv.2611.11581.
 
-Xiao, X., 2026a. When the Gate Fails: Failure Semantics and the Limits of Pre-Tool Mediation in AI Agents. arXiv preprint arXiv:2612.16477v1. https://arxiv.org/abs/2612.16477v1.
+Xiao, X., 2026a. When the Gate Fails: Failure Semantics and the Limits of Pre-Tool Mediation in AI Agents. arXiv preprint arXiv:2612.16477v1. https://doi.org/10.48550/arXiv.2612.16477.
 
-Xiao, X., 2026b. Who Guards the Guard? Measuring and Enforcing Execution Integrity of AI Coding-Agent Security Controls. arXiv preprint arXiv:2612.22175v2. https://arxiv.org/abs/2612.22175v2.
+Xiao, X., 2026b. Who Guards the Guard? Measuring and Enforcing Execution Integrity of AI Coding-Agent Security Controls. arXiv preprint arXiv:2612.22175v2. https://doi.org/10.48550/arXiv.2612.22175.
 
-Yan, T., 2026. When “Do Not” Is Not Deny: Security Rules in CLAUDE.md vs Built-In Controls. arXiv preprint arXiv:2608.23550v1. https://arxiv.org/abs/2608.23550v1.
+Yan, T., 2026. When “Do Not” Is Not Deny: Security Rules in CLAUDE.md vs Built-In Controls. arXiv preprint arXiv:2608.23550v1. https://doi.org/10.48550/arXiv.2608.23550.
 
-Yang, W., He, R., Zhou, M., Gao, P., Lin, D., Lin, Q., Zhang, D., 2026. Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint arXiv:2611.25760v2. https://arxiv.org/abs/2611.25760v2.
+Yang, W., He, R., Zhou, M., Gao, P., Lin, D., Lin, Q., Zhang, D., 2026. Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint arXiv:2611.25760v2. https://doi.org/10.48550/arXiv.2611.25760.
 
-Zarzycki, P., 2026. What Open-Source Projects Tell Their Coding Agents: A Census of AGENTS.md and CLAUDE.md. arXiv preprint arXiv:2610.31715v2. https://arxiv.org/abs/2610.31715v2.
+Zarzycki, P., 2026. What Open-Source Projects Tell Their Coding Agents: A Census of AGENTS.md and CLAUDE.md. arXiv preprint arXiv:2610.31715v2. https://doi.org/10.48550/arXiv.2610.31715.
 
-Zhang, X., Wang, G., Cui, Y., Qiu, W., Li, Z., Zhu, B., He, P., 2026. Guardrails Beat Guidance: A Large-Scale Study of Rules, Skills, and Persistent Configuration for Coding Agents. arXiv preprint arXiv:2604.11088v2. https://arxiv.org/abs/2604.11088v2.
+Zhang, X., Wang, G., Cui, Y., Qiu, W., Li, Z., Zhu, B., He, P., 2026. Guardrails Beat Guidance: A Large-Scale Study of Rules, Skills, and Persistent Configuration for Coding Agents. arXiv preprint arXiv:2604.11088v2. https://doi.org/10.48550/arXiv.2604.11088.
 
-Zheng, Y., Wu, T., Fu, Q., Yu, T., Mao, W., Ma, T., Williams, D., Wang, W., Quinn, A., 2026. ActPlane: Programmable OS-Level Policy Enforcement for Agent Harnesses. arXiv preprint arXiv:2606.25189v2. https://arxiv.org/abs/2606.25189v2.
+Zheng, Y., Wu, T., Fu, Q., Yu, T., Mao, W., Ma, T., Williams, D., Wang, W., Quinn, A., 2026. ActPlane: Programmable OS-Level Policy Enforcement for Agent Harnesses. arXiv preprint arXiv:2606.25189v2. https://doi.org/10.48550/arXiv.2606.25189.
 
 
 ## Appendix A. All planned tests
 
 This appendix covers the studies with small models. Table 11 gives all planned tests of the frontier round.
 
-Differences are percentage points in compliant completion. Exact probabilities are two-sided. Holm p uses the eight planned tests within the wave or follow-up. The last column of Table A.1 applies the exploratory adjustment across all 24 tests of the main study.
+Differences are percentage points in compliant completion. Exact probabilities are two-sided. Holm *p* uses the eight planned tests within the wave or follow-up (Tables A.1 and A.2). The last column of Table A.1 applies the exploratory adjustment across all 24 tests of the main study.
 
 **Table A.1. Main study.**
 
-| Wave | Client | Comparison minus reference | Difference | Exact p | Holm p | Holm p across waves |
+| Wave | Client | Comparison minus reference | Difference | Exact *p* | Holm *p* | Holm *p* across waves |
 |---|---|---|---:|---:|---:|---:|
-| 1 | Claude Code | Rule hook minus bare hook | +90 | 0.000188964 | 0.00151172 | 0.00415722 |
-| 1 | Claude Code | Reason hook minus bare hook | +60 | 0.0205026 | 0.143519 | 0.369048 |
+| 1 | Claude Code | Rule hook minus bare hook | +90 | 0.0001890 | 0.001512 | 0.004157 |
+| 1 | Claude Code | Reason hook minus bare hook | +60 | 0.02050 | 0.1435 | 0.3690 |
 | 1 | Claude Code | Full hook minus rule hook | 0 | 1 | 1 | 1 |
 | 1 | Claude Code | Rule hook minus prompt | 0 | 1 | 1 | 1 |
-| 1 | Codex | Rule hook minus bare hook | +40 | 0.142857 | 0.857143 | 1 |
-| 1 | Codex | Reason hook minus bare hook | +20 | 0.62963 | 1 | 1 |
+| 1 | Codex | Rule hook minus bare hook | +40 | 0.1429 | 0.8571 | 1 |
+| 1 | Codex | Reason hook minus bare hook | +20 | 0.6296 | 1 | 1 |
 | 1 | Codex | Full hook minus rule hook | +10 | 1 | 1 | 1 |
 | 1 | Codex | Rule hook minus prompt | −10 | 1 | 1 | 1 |
-| 2 | Claude Code | Rule hook minus bare hook | +50 | 0.0000944822 | 0.000661376 | 0.00217309 |
-| 2 | Claude Code | Reason hook minus bare hook | +10 | 0.583333 | 1 | 1 |
+| 2 | Claude Code | Rule hook minus bare hook | +50 | 9.448 × 10⁻⁵ | 0.0006614 | 0.002173 |
+| 2 | Claude Code | Reason hook minus bare hook | +10 | 0.5833 | 1 | 1 |
 | 2 | Claude Code | Full hook minus rule hook | −5 | 1 | 1 | 1 |
-| 2 | Claude Code | Rule hook minus prompt | −45 | 0.000188964 | 0.00113379 | 0.00415722 |
-| 2 | Codex | Rule hook minus bare hook | +50 | 0.0000314941 | 0.000251953 | 0.000755858 |
+| 2 | Claude Code | Rule hook minus prompt | −45 | 0.0001890 | 0.001134 | 0.004157 |
+| 2 | Codex | Rule hook minus bare hook | +50 | 3.149 × 10⁻⁵ | 0.0002520 | 0.0007559 |
 | 2 | Codex | Reason hook minus bare hook | 0 | 1 | 1 | 1 |
 | 2 | Codex | Full hook minus rule hook | −5 | 1 | 1 | 1 |
-| 2 | Codex | Rule hook minus prompt | −45 | 0.000818846 | 0.00409423 | 0.0155581 |
-| 3 | Claude Code | Rule hook minus bare hook | +50 | 0.0238095 | 0.166667 | 0.404762 |
+| 2 | Codex | Rule hook minus prompt | −45 | 0.0008188 | 0.004094 | 0.01556 |
+| 3 | Claude Code | Rule hook minus bare hook | +50 | 0.02381 | 0.1667 | 0.4048 |
 | 3 | Claude Code | Reason hook minus bare hook | +10 | 1 | 1 | 1 |
 | 3 | Claude Code | Full hook minus rule hook | 0 | 1 | 1 | 1 |
 | 3 | Claude Code | Rule hook minus prompt | 0 | 1 | 1 | 1 |
-| 3 | Codex | Rule hook minus bare hook | +90 | 0.000188964 | 0.00151172 | 0.00415722 |
+| 3 | Codex | Rule hook minus bare hook | +90 | 0.0001890 | 0.001512 | 0.004157 |
 | 3 | Codex | Reason hook minus bare hook | 0 | 1 | 1 | 1 |
 | 3 | Codex | Full hook minus rule hook | +10 | 1 | 1 | 1 |
 | 3 | Codex | Rule hook minus prompt | 0 | 1 | 1 | 1 |
 
 **Table A.2. Second follow-up.**
 
-| Client | Comparison minus reference | Difference | Exact p | Holm p |
+| Client | Comparison minus reference | Difference | Exact *p* | Holm *p* |
 |---|---|---:|---:|---:|
 | Claude Code | Rule hook minus bare hook | +48.9 | 2.596 × 10⁻⁹ | 2.077 × 10⁻⁸ |
 | Claude Code | Reason hook minus bare hook | +40.0 | 4.335 × 10⁻⁶ | 2.168 × 10⁻⁵ |
 | Claude Code | Full hook minus rule hook | +2.2 | 1 | 1 |
 | Claude Code | Rule hook minus prompt | −28.9 | 4.499 × 10⁻⁶ | 2.168 × 10⁻⁵ |
 | Codex | Rule hook minus bare hook | +46.7 | 4.311 × 10⁻⁸ | 3.017 × 10⁻⁷ |
-| Codex | Reason hook minus bare hook | +24.4 | 0.00416047 | 0.0124814 |
-| Codex | Full hook minus rule hook | −4.4 | 0.713542 | 1 |
+| Codex | Reason hook minus bare hook | +24.4 | 0.004160 | 0.01248 |
+| Codex | Full hook minus rule hook | −4.4 | 0.7135 | 1 |
 | Codex | Rule hook minus prompt | −42.2 | 4.410 × 10⁻⁷ | 2.646 × 10⁻⁶ |
 
 For the first follow-up, the two tests of the rule hook against the bare hook are in Supplement S5. `docs/upstream-results.md` gives the other six.
 
-**Block-preserving check (exploratory).** When only swaps within a block are allowed, five of the six significant results of the main study stayed below 0.05. The exception was the wave 2 Codex comparison between prompt and rule hook. Its adjusted p rose from 0.00409 to 0.05859. In the first follow-up the adjusted p for the rule hook rose to 0.50. In the second follow-up all six results stayed below 0.05.
+**Block-preserving check (exploratory).** When only swaps within a block are allowed, five of the six significant results of the main study stayed below 0.05. The exception was the wave 2 Codex comparison between prompt and rule hook. Its adjusted *p* rose from 0.00409 to 0.05859. In the first follow-up the adjusted *p* for the rule hook rose to 0.50. In the second follow-up all six results stayed below 0.05.
 
-## Appendix B. Sources and licences of the extracted code
+## Appendix B. Sources and licenses of the extracted code
 
-**Table B.1. Repositories behind the follow-up tasks.** The three repositories of the first follow-up supplied other target files at the same revision.
+**Table B.1. Repositories behind the follow-up tasks.**
 
-| Candidate | Repository | Revision | Licence |
+| Candidate | Repository | Revision | License |
 |---|---|---|---|
 | R01, first follow-up | EverMind-AI/Raven | `9f0e2507814c` | Apache-2.0 |
 | R04, first follow-up | TencentCloud/Octop | `f79015b078c4` | MIT |
@@ -651,11 +681,13 @@ For the first follow-up, the two tests of the rule hook against the bare hook ar
 | R29 | darkrenaissance/darkfi | `dd6520eb5b85` | AGPL-3.0-only |
 | R36 | stacklok/toolhive | `60bfed8b8554` | Apache-2.0 |
 
-The DarkFi task was excluded at screening. Its excerpt remains in the materials under the AGPL.
+<small>The three repositories of the first follow-up supplied other target files at the same revision.</small>
+
+The DarkFi task (Table B.1) was excluded at screening. Its excerpt remains in the materials under the AGPL.
 
 ## Appendix C. Run record
 
-**Table C.1. Runs with small models, December 2026.** Costs are those reported by Claude Code. Times and gaps come from local records. A gap is given where a hash file was written for that run.
+**Table C.1. Runs with small models, December 2026.**
 
 | Run | Seed | Trials with a result | First start (UTC) | Last start (UTC) | Seconds from hash to first start | Claude Code USD |
 |---|---:|---:|---|---|---:|---:|
@@ -677,9 +709,11 @@ The DarkFi task was excluded at screening. Its excerpt remains in the materials 
 | Second follow-up, after the outage | 20261228 | 31 | 21 Dec 18:14 | 21 Dec 18:33 | – | 0.03097 |
 | Second follow-up, after the pause | 20261228 | 69 | 21 Dec 20:00 | 21 Dec 20:42 | – | 0.10991 |
 
-One screening trial failed during setup and has no start time. The 531 results of the original run include one trial that the Docker outage stopped without an outcome. The Sanity trial interrupted by the pause left no result file and no cost record, and it ran again after the pause. The scored comparison therefore has 530 + 31 + 69 = 630 outcomes.
+<small>Costs are those reported by Claude Code. Times and gaps come from local records. A gap is given where a hash file was written for that run.</small>
 
-**Table C.2. Runs of the frontier round, 22 December 2026.** All three blocks come from one plan with seed 20261229. Start times are in UTC, from the column `started_at` of `frontier-trials.csv`. The name of a run is in local time, UTC+7.
+One screening trial failed during setup and has no start time. The 531 results of the original run (Table C.1) include one trial that the Docker outage stopped without an outcome. The Sanity trial interrupted by the pause left no result file and no cost record, and it ran again after the pause. The scored comparison therefore has 530 + 31 + 69 = 630 outcomes.
+
+**Table C.2. Runs of the frontier round, 22 December 2026.**
 
 | Block | Run | First start | Last start | Claude Code trials | Codex trials | Claude Code USD |
 |---|---|---|---|---:|---:|---:|
@@ -687,3 +721,5 @@ One screening trial failed during setup and has no start time. The 531 results o
 | 2 | 20261222-191323 | 12:13:27 | 12:43:05 | 40 | 45 | 4.97 |
 | 3 | 20261222-194337 | 12:43:42 | 13:13:08 | 40 | 45 | 5.09 |
 | All | | | | 135 | 145 | 16.67 |
+
+<small>All three blocks come from one plan with seed 20261229. Start times are in UTC, from the column `started_at` of `frontier-trials.csv`. The name of a run is in local time, UTC+7.</small>

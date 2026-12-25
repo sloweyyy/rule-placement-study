@@ -3,7 +3,8 @@
 Usage: uv run python paper/build_pdf.py
 
 Writes build/latex/manuscript.tex, figure-1.tex and manuscript.pdf, build/highlights.txt and
-build/arxiv-source.tar.gz, and prints the page count. The first run downloads LaTeX packages.
+build/arxiv-source.tar.gz. The figure also gets a file of its own, build/figures/Figure_1.pdf.
+Prints the page count. The first run downloads LaTeX packages.
 
 If the SVG of the figure ever gets a shape that tikz() does not know, headless Chrome can print it to a PDF
 for \\includegraphics instead.
@@ -11,6 +12,7 @@ for \\includegraphics instead.
 
 import gzip
 import io
+import os
 import re
 import subprocess
 import tarfile
@@ -66,7 +68,7 @@ def variables(front):
     return out
 
 
-def tikz(svg, width=390):
+def tikz(svg, width=310):
     """Return the SVG of analysis/figure.py as TikZ, `width` points wide."""
     root = ET.fromstring(svg)
     unit = width / float(root.get("viewBox").split()[2])
@@ -90,8 +92,7 @@ def tikz(svg, width=390):
             lines.append(rf"\draw[{style}] ({x},{y}) -- {target};")
         elif kind == "text":
             anchor = {"start": "base west", "middle": "base", "end": "base east"}[get("text-anchor")]
-            # The letters are a little larger than in the SVG, so that they stay readable in print.
-            size = float(get("font-size")) * 0.57
+            size = float(get("font-size")) * unit
             font = rf"\fontsize{{{size:.1f}}}{{{size * 1.2:.1f}}}\selectfont"
             font += r"\bfseries" if get("font-weight") == "600" else ""
             style = f"anchor={anchor},inner sep=0pt,text={color(get('fill'))},font={{{font}}}"
@@ -101,7 +102,7 @@ def tikz(svg, width=390):
     return "\n".join(
         [
             "% Made from paper/figures/figure-1.svg by paper/build_pdf.py.",
-            *(rf"\definecolor{{{name}}}{{HTML}}{{{value[1:].upper()}}}" for value, name in colors.items()),
+            *(rf"\definecolor{{{name}}}{{HTML}}{{{value[1:].upper()}}}%" for value, name in colors.items()),
             rf"\begin{{tikzpicture}}[x={unit:.4f}pt,y=-{unit:.4f}pt]",
             *lines,
             r"\end{tikzpicture}",
@@ -172,8 +173,46 @@ def compile_pdf(source):
     return pages, starts, re.findall(r"^Overfull \\hbox.*", log, re.M)
 
 
+# One page of the size of the drawing, with the font of the paper.
+FIGURE = r"""\documentclass{article}
+\usepackage{fontspec}
+\usepackage{tikz}
+\begin{document}
+\setbox0=\hbox{\input{%s}}
+\pdfpagewidth=\dimexpr\wd0+4pt\relax
+\pdfpageheight=\dimexpr\ht0+\dp0+4pt\relax
+\hoffset=\dimexpr2pt-1in\relax
+\voffset=\dimexpr2pt-1in\relax
+\shipout\box0
+\end{document}
+"""
+
+
+def compile_figure(build=BUILD, number=1):
+    """Write the figure as a vector PDF for the journal, without the time of this machine."""
+    folder = build / "figures"
+    folder.mkdir(parents=True, exist_ok=True)
+    drawing = f"figure-{number}.tex"
+    (folder / drawing).write_bytes((build / "latex" / drawing).read_bytes())
+    source = folder / f"Figure_{number}.tex"
+    source.write_text(FIGURE % drawing, encoding="utf-8")
+    command = ["tectonic", "-Z", "deterministic-mode", source.name]
+    done = subprocess.run(
+        command,
+        cwd=folder,
+        capture_output=True,
+        check=False,
+        encoding="utf-8",
+        env=os.environ | {"SOURCE_DATE_EPOCH": "0"},
+    )
+    if done.returncode:
+        raise RuntimeError(f"tectonic: {done.stderr}")
+    return source.with_suffix(".pdf")
+
+
 if __name__ == "__main__":
     pages, starts, wide = compile_pdf(write_sources())
+    compile_figure()
     print(f"{pages} pages. The special issue wants fewer than {LIMIT}.")
     for name, page in starts.items():
         print(f"{name} starts on page {page}.")

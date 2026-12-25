@@ -38,6 +38,7 @@ def inline_figures(body):
 if __name__ == "__main__":
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     body = md.render((HERE / "manuscript.md").read_text())
+    body = body.replace("&lt;small&gt;", "<small>").replace("&lt;/small&gt;", "</small>")
     body = body.replace('href="data/', 'href="../paper/data/')
     body = inline_figures(body)
     output = (

@@ -29,7 +29,7 @@ tool call is blocked. It also shows that passing hidden checks does not prove th
 the frontier round was public before its first trial. The harness, tasks, analysis code and numeric trial tables are
 shared. The raw client logs stay private, because they can contain account and system details.
 
-The manuscript is not under review elsewhere. A preprint is planned on arXiv. The author declares no competing interests.
+The manuscript is not under review elsewhere. The author declares no competing interests.
 The research received no specific grant. The manuscript describes the use of AI tools in the research and in the writing.
 
 Sincerely,

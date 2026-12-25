@@ -200,6 +200,10 @@ Further limits:
 
 ## Audit by hand
 
+*Note of 25 December 2026: no person scored the sample. Two model judges did. See Section 3.7 of the
+[paper](../paper/manuscript.md) and the [released files](../paper/data/audit-frontier/README.md). The text below is the
+plan as published.*
+
 After a run ends, `analysis/audit_sheet.py` draws a random sample of 40 counted trials with a given seed. For each it
 writes the commands and edits in order, a summary of the final diff and the final report. The sheet names no arm, and
 the texts of the block messages are cut out. A person scores it before opening the key, which is a separate file. The
@@ -340,3 +344,4 @@ The x13 hashes include licence notices added before publication; scores of the o
   | `5da012b` | `e82647c` | docs: revise the paper around the frontier round and the referee's points |
 
   The protocol commit, old `1965f8e` and new `a793397`, still has the tree ID `1a6d837d28012e59f77225f711d46f84a9a458e6`. GitHub's activity log still records the push at 11:35:20 UTC on 22 December 2026 under the old ID `1965f8e`.
+- 25 December 2026: two model judges, `gpt-6.3-astra` and `claude-opus-5-5`, scored the audit sample instead of a person. The first is also one of the two models of this round. The [released files](../paper/data/audit-frontier/README.md) hold the sheet, the key, the answers and the result.

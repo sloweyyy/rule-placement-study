@@ -127,6 +127,21 @@ and the source for arXiv to `build/arxiv-source.tar.gz`. It prints the page coun
 
 `uv run pytest -m latex` builds the PDF and checks that it has fewer than 36 pages. The normal test run leaves it out.
 
+### Check the format
+
+`paper/check_format.py` checks the paper and the built files against the
+[format rules](paper/journal/jss-rules.md) of the Journal of Systems and Software. It prints one line per rule and exits
+with 1 if a rule fails. The PDF rules need the poppler tools (`brew install poppler`).
+
+```bash
+uv run python paper/check_format.py
+uv run python paper/render_pages.py    # page images for a review by eye, in build/pages
+```
+
+The build also writes the figure as a file of its own, `build/figures/Figure_1.pdf`.
+[coverage.md](paper/journal/coverage.md) says which test recomputes the numbers of each table. For a full review, a coding
+agent can follow the [jss-format-check](.claude/skills/jss-format-check/SKILL.md) skill.
+
 ## Run trials
 
 1. Copy `.env.example` to `.env` and put in your `ANTHROPIC_API_KEY`.

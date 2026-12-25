@@ -10,7 +10,7 @@ licence (CC BY 4.0, SPDX: `CC-BY-4.0`). The full text is at
 
 | Covered by CC BY 4.0 | Not covered |
 | --- | --- |
-| The data tables, `paper/data/*.csv`, and their guide | `paper/render.py`, which is code under the [MIT licence](LICENSE) |
+| The data tables, `paper/data/*.csv`, their guide, and the audit files in `paper/data/audit-frontier/` | `paper/render.py`, which is code under the [MIT licence](LICENSE) |
 | The reports and protocols in `docs/` | The files in `tasks/`. See [THIRD_PARTY.md](THIRD_PARTY.md) and [LICENSE](LICENSE) |
 | The paper draft, `paper/manuscript.md` | Short quotations from other projects and papers, which stay with their authors |
 

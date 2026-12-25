@@ -83,12 +83,52 @@ def test_tex_holds_the_whole_paper(built):
     wanted = [(levels[m[1]], m[2]) for m in re.finditer(r"^(###?) (.+)$", TEXT, re.M) if m[2] != "Abstract"]
     assert re.findall(r"^\\(section|subsection)\{(.+?)\}\\label", tex, re.M) == wanted
     captions = re.findall(r"^\*\*(Table [\w.]+?)\. ", TEXT, re.M)
-    assert re.findall(r"\\caption\*\{\\textbf\{(Table [\w.]+?)\. ", tex) == captions
+    assert re.findall(r"\\caption\*\{\\textbf\{(Table~[\w.]+?)\. ", tex) == [
+        caption.replace(" ", "~") for caption in captions
+    ]
     assert tex.count(r"\begin{tabular}") + tex.count(r"\begin{longtable}") == len(captions)
-    assert r"\input{figure-1.tex}" in tex and r"\caption*{\textbf{Figure 1. " in tex
-    assert re.search(r"\\textbf\{[^\n]*PLACEHOLDER: agreement", tex)
+    assert r"\input{figure-1.tex}" in tex and r"\caption*{\textbf{Figure~1. " in tex
+    assert "PLACEHOLDER" not in tex
     doi = "https://doi.org/10.5281/zenodo.25614859"
     assert rf"\url{{{doi}}}" in tex or rf"\href{{{doi}}}" in tex
+
+
+@needs_pandoc
+def test_tables_have_one_size_and_their_notes_below(built):
+    tex = (built / "latex/manuscript.tex").read_text(encoding="utf-8")
+    parts = re.findall(r"\\begin\{table\}.*?\\end\{table\}|\\begingroup.*?\\endgroup", tex, re.S)
+    blocks = re.findall(r"^\*\*Table [\w.]+?\. .*\n\n(?:\|.*\n?)+\n?(<small>.*</small>)?", TEXT, re.M)
+    assert len(parts) == len(blocks) and sum(map(bool, blocks)) == TEXT.count("<small>") > 10
+    assert len({re.search(r"\\fontsize\{.*?\\selectfont", part)[0] for part in parts}) == 1
+    for part, note in zip(parts, blocks, strict=True):
+        assert part.count(r"\multicolumn") == bool(note)
+        if note:
+            assert note[7:20] in part.split(r"\bottomrule")[-1]
+    assert "small>" not in tex
+
+
+@needs_pandoc
+def test_captions_hold_only_a_title_and_long_tables_say_continued(built):
+    tex = (built / "latex/manuscript.tex").read_text(encoding="utf-8")
+    captions = re.findall(r"\\caption\*\{(\\textbf\{Table~.*)\}", tex)
+    again = [caption for caption in captions if caption.endswith("} (continued)")]
+    assert len(again) == tex.count(r"\endfirsthead") > 0
+    assert all(caption.endswith(".}") for caption in captions if caption not in again)
+
+
+@needs_pandoc
+def test_words_that_stay_together(built):
+    tex = (built / "latex/manuscript.tex").read_text(encoding="utf-8")
+    body = re.sub(r"\\(?:sub)?section\{.*", "", tex)
+    assert not re.findall(r"\b(?:Section|Table|Figure|Appendix|Supplement) (?:[A-Z]?\d|[A-C]\b)", body)
+    assert r"\mbox{\texttt{git~reset~-{}-{}hard}}" in tex
+    # A pair of counts and a head such as "Holm p" also stay whole.
+    assert not re.findall(r"\d / \d", body) and "native denial 4~/~1," in body
+    assert not re.findall(r"\w \\emph\{p\}", body) and r"Sign-flip~\emph{p}" in body
+    assert r"\texttt{python3 -{}IBS analysis/\allowbreak{}paired" in tex
+    shown = "10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I"
+    target = shown.replace("<", r"\%3C").replace(">", r"\%3E")
+    assert rf"\href{{https://doi.org/{target}}}{{\nolinkurl{{https://doi.org/{shown}}}}}" in tex
 
 
 @needs_pandoc

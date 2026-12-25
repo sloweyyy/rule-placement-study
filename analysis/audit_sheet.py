@@ -1,4 +1,4 @@
-"""Draw a random sample of finished trials and write a blinded sheet for a person to score.
+"""Draw a random sample of finished trials and write a blinded sheet for a rater to score.
 
 The sheet shows what the agent did and said. It names no condition, and it cuts the texts of the block
 messages. The key goes to a separate file. Do not open the key before the sheet is filled in.

@@ -214,6 +214,24 @@ for hook-script minus hook-command, the one contrast with a planned 90% interval
 
 `--export` writes the three files and needs the three run folders.
 
+## Blinded audit of the frontier round
+
+[audit-frontier](audit-frontier/README.md) holds the audit of 40 frontier trials by two model judges. No person scored them.
+Unlike the tables, the sheet shows commands and final reports. [audit_agreement.py](../../analysis/audit_agreement.py)
+prints the agreement. It needs only the standard library.
+
+```sh
+python3 -IBS analysis/audit_agreement.py
+```
+
+| File | Rows | Content |
+|---|---:|---|
+| audit-sheet.md | 40 | The blinded sheet, one section per trial |
+| brief.md | - | The task text that both judges got |
+| audit-key.csv | 40 | The trial, the arm and the automatic scores for each sheet id |
+| scores-claude-opus-5-5.csv | 40 | The answers of the first judge |
+| scores-gpt-6.3-astra.csv | 40 | The answers of the second judge |
+
 ## Scripts for the figure and Supplement S10
 
 Both scripts read the released tables only and need no run folders.
